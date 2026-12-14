@@ -20,6 +20,12 @@ object ImageRepository {
 
     private val loadedUrls = ConcurrentHashMap.newKeySet<String>()
 
+    fun cacheKey(url: String): String? {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return null
+        val host = uri.host ?: return null
+        return host + uri.path.orEmpty()
+    }
+
     fun isLoaded(url: String?): Boolean = url != null && url in loadedUrls
 
     fun markLoaded(url: String?) {
@@ -59,10 +65,6 @@ object ImageRepository {
     }
 
     private object HostPathKeyer : Keyer<Uri> {
-        override fun key(data: Uri, options: Options): String? {
-            val uri = runCatching { URI(data.toString()) }.getOrNull() ?: return null
-            val host = uri.host ?: return null
-            return host + uri.path.orEmpty()
-        }
+        override fun key(data: Uri, options: Options): String? = cacheKey(data.toString())
     }
 }

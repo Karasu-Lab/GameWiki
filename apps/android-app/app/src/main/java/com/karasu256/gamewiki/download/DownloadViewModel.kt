@@ -3,6 +3,7 @@ package com.karasu256.gamewiki.download
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.karasu256.gamewiki.images.ImageRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,10 @@ sealed interface DownloadUiState {
 }
 
 class DownloadViewModel(application: Application) : AndroidViewModel(application) {
-    private val downloader = DataDownloader(LocalImageStore.of(application))
+    private val downloader = DataDownloader(
+        store = LocalImageStore.of(application),
+        cache = ImageRepository.loader(application).diskCache,
+    )
     private val _uiState = MutableStateFlow<DownloadUiState>(DownloadUiState.Idle)
     val uiState: StateFlow<DownloadUiState> = _uiState.asStateFlow()
 

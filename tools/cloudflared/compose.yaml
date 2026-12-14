@@ -1,0 +1,11 @@
+name: gamewiki-tools-cloudflared
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: gamewiki-tools-cloudflared
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?TUNNEL_TOKEN is not set}
+    command: tunnel --no-autoupdate run

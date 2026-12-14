@@ -29,6 +29,7 @@ fun AnchoredBar(
     modifier: Modifier = Modifier,
     color: Color = Color(0xFF56A200),
     contentColor: Color = Color.White,
+    backButtonColor: Color = Color(0xFF483A18),
 ) {
     Row(
         modifier = modifier
@@ -43,7 +44,10 @@ fun AnchoredBar(
     ) {
         TextButton(
             onClick = onBack,
-            colors = ButtonDefaults.textButtonColors(contentColor = contentColor),
+            colors = ButtonDefaults.textButtonColors(
+                containerColor = backButtonColor,
+                contentColor = contentColor,
+            ),
         ) {
             Text(text = stringResource(R.string.back))
         }

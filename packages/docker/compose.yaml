@@ -1,0 +1,13 @@
+name: gamewiki
+
+services:
+  d1:
+    build: .
+    container_name: gamewiki-d1
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - d1-state:/data
+
+volumes:
+  d1-state:

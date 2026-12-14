@@ -1,0 +1,193 @@
+import { z } from "zod";
+import { localeSchema, type Language } from "../../language";
+import type { NewCharacter } from "../../schema";
+import { CharacterSource, type SourceCharacters } from "./source";
+
+export const genshinElementSchema = z.enum([
+  "pyro",
+  "hydro",
+  "dendro",
+  "electro",
+  "anemo",
+  "cryo",
+  "geo",
+]);
+
+export const genshinWeaponTypeSchema = z.enum([
+  "sword",
+  "claymore",
+  "bow",
+  "catalyst",
+  "polearm",
+]);
+
+export const genshinAffiliationSchema = z.enum([
+  "mondstadt",
+  "liyue",
+  "inazuma",
+  "sumeru",
+  "fontaine",
+  "natlan",
+  "nod-krai",
+  "snezhnaya",
+  "other",
+]);
+
+export const genshinFilterKeySchema = z.enum([
+  "character_vision",
+  "character_weapon",
+  "character_region",
+  "character_property",
+  "character_rarity",
+]);
+
+export const genshinFilterValueSchema = z.object({
+  values: z.array(z.string()),
+  value_types: z
+    .array(
+      z.object({
+        id: z.string(),
+        value: z.string(),
+        mi18n_key: z.string(),
+        icon: z.string(),
+        enum_string: z.string(),
+      }),
+    )
+    .optional(),
+  key: z.string().nullable(),
+});
+
+export const genshinEntrySchema = z.object({
+  entry_page_id: z.string(),
+  name: z.string(),
+  icon_url: z.string(),
+  display_field: z.record(z.string(), z.unknown()),
+  filter_values: z.partialRecord(
+    genshinFilterKeySchema,
+    genshinFilterValueSchema,
+  ),
+  desc: z.string(),
+});
+
+export const genshinEntryPageListResponseSchema = z.object({
+  retcode: z.number(),
+  message: z.string(),
+  data: z.object({
+    list: z.array(genshinEntrySchema),
+    total: z.coerce.number().int().nonnegative(),
+  }),
+});
+
+export const genshinEntryPageResponseSchema = z.object({
+  data: z.object({
+    page: z.object({
+      modules: z.array(
+        z.object({
+          components: z.array(
+            z.object({ component_id: z.string(), data: z.string() }),
+          ),
+        }),
+      ),
+    }),
+  }),
+});
+
+export const genshinGalleryCharacterSchema = z.object({
+  pic: z.string(),
+  list: z.array(z.object({ key: z.string(), img: z.string() })),
+});
+
+export type GenshinEntry = z.infer<typeof genshinEntrySchema>;
+
+export class GenshinImpactSource extends CharacterSource {
+  readonly game = "genshin-impact";
+  protected readonly baseLocale: Language = "en-us";
+
+  private avatarOf(detail: unknown) {
+    const component = genshinEntryPageResponseSchema
+      .parse(detail)
+      .data.page.modules.flatMap(({ components }) => components)
+      .find(({ component_id }) => component_id === "gallery_character");
+    if (!component) {
+      return null;
+    }
+    return (
+      genshinGalleryCharacterSchema
+        .parse(JSON.parse(component.data))
+        .list.find(({ key }) => key === "Avatar")?.img ?? null
+    );
+  }
+
+  private firstValue(
+    entry: GenshinEntry,
+    key: z.infer<typeof genshinFilterKeySchema>,
+  ) {
+    return entry.filter_values[key]?.values[0] ?? null;
+  }
+
+  private enumValue<T extends z.ZodType<string>>(
+    schema: T,
+    entry: GenshinEntry,
+    key: z.infer<typeof genshinFilterKeySchema>,
+  ) {
+    const value = this.firstValue(entry, key);
+    return value === null ? null : schema.parse(value.toLowerCase());
+  }
+
+  toCharacter(entry: GenshinEntry, detail: unknown): NewCharacter {
+    const rarity = this.firstValue(entry, "character_rarity")?.match(/^\d+/);
+    return {
+      game: this.game,
+      externalId: entry.entry_page_id,
+      element: this.enumValue(genshinElementSchema, entry, "character_vision"),
+      weaponType: this.enumValue(
+        genshinWeaponTypeSchema,
+        entry,
+        "character_weapon",
+      ),
+      affiliation: this.enumValue(
+        genshinAffiliationSchema,
+        entry,
+        "character_region",
+      ),
+      rarity: rarity ? Number(rarity[0]) : null,
+      iconUrl: detail === undefined ? null : this.avatarOf(detail),
+      thumbnailUrl: entry.icon_url || null,
+    };
+  }
+
+  parseSnapshots(
+    snapshots: Partial<Record<Language, unknown>>,
+    details: Record<string, unknown>,
+  ): SourceCharacters {
+    const entriesByLocale = localeSchema.options.flatMap((locale) =>
+      snapshots[locale] === undefined
+        ? []
+        : [
+            {
+              locale,
+              entries: genshinEntryPageListResponseSchema.parse(
+                snapshots[locale],
+              ).data.list,
+            },
+          ],
+    );
+
+    return {
+      characters: entriesByLocale
+        .filter(({ locale }) => locale === this.baseLocale)
+        .flatMap(({ entries }) =>
+          entries.map((entry) =>
+            this.toCharacter(entry, details[entry.entry_page_id]),
+          ),
+        ),
+      translations: entriesByLocale.flatMap(({ locale, entries }) =>
+        entries.map((entry) => ({
+          externalId: entry.entry_page_id,
+          locale,
+          name: entry.name,
+        })),
+      ),
+    };
+  }
+}

@@ -1,12 +1,12 @@
 import { migrate } from "drizzle-orm/sqlite-proxy/migrator";
 import { fileURLToPath } from "node:url";
-import { database, execute } from "./database";
+import { database, request } from "./database";
 
 await migrate(
   database,
   async (queries) => {
-    for (const query of queries) {
-      await execute(query);
+    if (queries.length > 0) {
+      await request({ batch: queries.map((sql) => ({ sql })) });
     }
   },
   { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) },

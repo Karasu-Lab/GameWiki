@@ -10,6 +10,7 @@ config({
 const environmentSchema = z.object({
   DATABASE_URL: z.url(),
   PORT: z.coerce.number().int().positive().default(3000),
+  STUDIO_PORT: z.coerce.number().int().positive().default(4983),
 });
 
 export type Environment = z.infer<typeof environmentSchema>;

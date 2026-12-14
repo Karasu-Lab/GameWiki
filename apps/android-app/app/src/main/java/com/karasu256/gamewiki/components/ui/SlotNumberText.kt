@@ -74,6 +74,11 @@ fun SlotNumberText(
     val digitCount = maxOf(controller.before, controller.after).toString().length
     val value = progress.value
 
+    if (!progress.isRunning) {
+        Text(text = controller.settled.toString(), style = style, modifier = modifier)
+        return
+    }
+
     Row(modifier = modifier) {
         for (place in digitCount - 1 downTo 0) {
             if (place > 0 && value / 10f.pow(place) < 1f) continue

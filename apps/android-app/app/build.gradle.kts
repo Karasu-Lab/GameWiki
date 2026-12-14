@@ -23,6 +23,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "API_HOST", "\"https://dev-gamewiki-api.karasu256.com\"")
+        buildConfigField("String", "CDN_HOST", "\"dev-gamewiki-cdn.karasu256.com\"")
     }
 
     buildTypes {

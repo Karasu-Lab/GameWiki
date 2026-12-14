@@ -6,4 +6,8 @@ import kotlinx.serialization.Serializable
 data class Game(
     val id: String,
     val abbreviation: String? = null,
+    val minCharacterLevel: Int,
+    val maxCharacterLevel: Int,
+    val defaultMaxCharacterLevel: Int,
+    val characterLevelCaps: List<Int>,
 )

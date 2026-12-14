@@ -4,6 +4,7 @@ import {
   CharacterSource,
   type SourceCharacter,
   type SourceCharacters,
+  type SourceStatus,
 } from "./source";
 
 export const genshinElementSchema = z.enum([
@@ -100,10 +101,49 @@ export const genshinGalleryCharacterSchema = z.object({
   list: z.array(z.object({ key: z.string(), img: z.string() })),
 });
 
+const genshinAscensionRowSchema = z.tuple([z.string(), z.string(), z.string()]);
+
+const genshinAscensionStageSchema = z.tuple([
+  genshinAscensionRowSchema,
+  genshinAscensionRowSchema,
+  genshinAscensionRowSchema,
+  genshinAscensionRowSchema,
+]);
+
+export const genshinAscensionSnapshotSchema = z.record(
+  z.string(),
+  z.tuple([genshinAscensionStageSchema, genshinAscensionStageSchema]),
+);
+
+export interface GenshinStatus extends SourceStatus {
+  hpAtMinLevel: number;
+  hpAtMaxLevel: number;
+  attackAtMinLevel: number;
+  attackAtMaxLevel: number;
+  defenseAtMinLevel: number;
+  defenseAtMaxLevel: number;
+  ascensionStat: string;
+  ascensionStatAtMaxLevel: number;
+}
+
+const ascensionNumber = (value: string) => {
+  const parsed = Number(value.replace(/[,%]/g, ""));
+  if (value.trim() === "" || !Number.isFinite(parsed)) {
+    throw new Error(`Invalid ascension value: "${value}"`);
+  }
+  return parsed;
+};
+
 export type GenshinEntry = z.infer<typeof genshinEntrySchema>;
 
 export class GenshinImpactSource extends CharacterSource {
   readonly game = "genshin-impact";
+  readonly characterLevels = {
+    minCharacterLevel: 1,
+    maxCharacterLevel: 100,
+    defaultMaxCharacterLevel: 90,
+    characterLevelCaps: [90, 95, 100],
+  };
   protected readonly baseLocale: Language = "en-us";
 
   private avatarOf(detail: unknown) {
@@ -161,6 +201,26 @@ export class GenshinImpactSource extends CharacterSource {
       iconUrl: entry.icon_url || null,
       thumbnailUrl: detail === undefined ? null : this.avatarOf(detail),
     };
+  }
+
+  override parseStatuses(snapshot: unknown): GenshinStatus[] {
+    return Object.entries(genshinAscensionSnapshotSchema.parse(snapshot)).map(
+      ([externalId, [first, last]]) => {
+        const atMinLevel = (stage: number) => ascensionNumber(first[stage]![2]);
+        const atMaxLevel = (stage: number) => ascensionNumber(last[stage]![1]);
+        return {
+          externalId,
+          hpAtMinLevel: atMinLevel(0),
+          hpAtMaxLevel: atMaxLevel(0),
+          attackAtMinLevel: atMinLevel(1),
+          attackAtMaxLevel: atMaxLevel(1),
+          defenseAtMinLevel: atMinLevel(2),
+          defenseAtMaxLevel: atMaxLevel(2),
+          ascensionStat: first[3]![0],
+          ascensionStatAtMaxLevel: atMaxLevel(3),
+        };
+      },
+    );
   }
 
   parseSnapshots(

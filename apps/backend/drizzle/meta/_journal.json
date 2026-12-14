@@ -92,6 +92,13 @@
       "when": 1797237000000,
       "tag": "0012_add_images",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797237600000,
+      "tag": "0013_add_genshin_impact_character_status",
+      "breakpoints": true
     }
   ]
 }

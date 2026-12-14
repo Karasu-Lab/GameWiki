@@ -75,8 +75,14 @@ fun CharacterDetailScreen(
             }
         },
     ),
+    statusViewModel: CharacterStatusViewModel = viewModel(key = "status-${character.id}"),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val statusState by statusViewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(state.character.status) {
+        statusViewModel.setStatus(state.character.status, atMaxLevel = state.isMaxLevel)
+    }
+    LaunchedEffect(state.isMaxLevel) { statusViewModel.setMaxLevel(state.isMaxLevel) }
     val imageLoader = ImageRepository.loader(context)
     val scope = rememberCoroutineScope()
     val entering = remember { Animatable(1f) }
@@ -142,8 +148,7 @@ fun CharacterDetailScreen(
                 CharacterPanel(
                     character = state.character,
                     attribute = state.attribute,
-                    hpSlot = state.hpSlot,
-                    attackSlot = state.attackSlot,
+                    status = statusState,
                     levelSlot = state.levelSlot,
                     maxLevel = state.maxLevel,
                     isMaxLevel = state.isMaxLevel,

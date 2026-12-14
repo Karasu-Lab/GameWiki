@@ -4,6 +4,8 @@
     <string name="favorite">お気に入り</string>
     <string name="hp">HP</string>
     <string name="attack">攻撃力</string>
+    <string name="level_label">レベル</string>
+    <string name="max_level_label">最大レベル</string>
     <string name="reload">リロード</string>
     <string name="download">ダウンロード</string>
     <string name="cancel">キャンセル</string>

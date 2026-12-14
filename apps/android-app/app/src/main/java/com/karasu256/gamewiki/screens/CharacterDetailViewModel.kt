@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
 import com.karasu256.gamewiki.components.ui.SlotNumberController
-import com.karasu256.gamewiki.data.StatValue
 import com.karasu256.gamewiki.repository.AttributeRepository
 import com.karasu256.gamewiki.repository.CharacterRepository
 import com.karasu256.gamewiki.repository.FavoriteRepository
@@ -15,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 data class CharacterDetailUiState(
     val character: Character,
@@ -27,19 +25,11 @@ data class CharacterDetailUiState(
     val maxLevel: Int = 1,
     val defaultMaxLevel: Int = 1,
     val levelCaps: List<Int> = emptyList(),
-    val hpSlot: SlotNumberController? = null,
-    val attackSlot: SlotNumberController? = null,
     val levelSlot: SlotNumberController? = null,
 ) {
     val isMaxLevel: Boolean get() = level >= defaultMaxLevel
     val isMinLevel: Boolean get() = level <= minLevel
 }
-
-private fun StatValue.toSlot(atMaxLevel: Boolean) = SlotNumberController(
-    before = this.atMinLevel.roundToInt(),
-    after = this.atMaxLevel.roundToInt(),
-    atAfter = atMaxLevel,
-)
 
 class CharacterDetailViewModel(
     character: Character,
@@ -71,8 +61,6 @@ class CharacterDetailViewModel(
                     maxLevel = game?.maxCharacterLevel ?: it.maxLevel,
                     defaultMaxLevel = game?.defaultMaxCharacterLevel ?: it.defaultMaxLevel,
                     levelCaps = game?.characterLevelCaps ?: it.levelCaps,
-                    hpSlot = status?.hp?.toSlot(atMaxLevel = false),
-                    attackSlot = status?.attack?.toSlot(atMaxLevel = false),
                     levelSlot = game?.let { g ->
                         SlotNumberController(g.minCharacterLevel, g.defaultMaxCharacterLevel)
                     },
@@ -84,8 +72,7 @@ class CharacterDetailViewModel(
     fun toggleLevel() {
         val toMax = _uiState.value.isMinLevel
         _uiState.update { it.copy(level = if (toMax) it.defaultMaxLevel else it.minLevel) }
-        listOfNotNull(_uiState.value.hpSlot, _uiState.value.attackSlot, _uiState.value.levelSlot)
-            .forEach { if (toMax) it.toAfter() else it.toBefore() }
+        _uiState.value.levelSlot?.let { if (toMax) it.toAfter() else it.toBefore() }
     }
 
     fun toggleFavorite() = favoriteRepository.toggle(_uiState.value.character.id)
@@ -100,14 +87,7 @@ class CharacterDetailViewModel(
                 val character = repository.getCharacter(_uiState.value.character.id, forceRefresh = true)
                 val attribute = attributeRepository.getAttributes(character.game)
                     .firstOrNull { it.id == character.attributeId }
-                _uiState.update {
-                    it.copy(
-                        character = character,
-                        attribute = attribute,
-                        hpSlot = character.status?.hp?.toSlot(it.isMaxLevel),
-                        attackSlot = character.status?.attack?.toSlot(it.isMaxLevel),
-                    )
-                }
+                _uiState.update { it.copy(character = character, attribute = attribute) }
             } finally {
                 _uiState.update { it.copy(isRefreshing = false) }
             }

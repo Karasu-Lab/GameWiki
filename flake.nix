@@ -34,6 +34,11 @@
                 done
                 if [ "''${#users[@]}" -eq 0 ]; then
                   docker-compose -f "$root/packages/docker/compose.yaml" stop
+                  docker-compose -f "$root/tools/cloudflared/compose.yaml" stop
+                  if [ -f "$root/.direnv/dockerd.pid" ]; then
+                    kill "$(cat "$root/.direnv/dockerd.pid")" 2>/dev/null || true
+                    rm -f "$root/.direnv/dockerd.pid"
+                  fi
                   break
                 fi
                 for pid in "''${users[@]}"; do
@@ -41,6 +46,49 @@
                 done
               done
               rm -f "$root/.direnv/d1-watch.pid"
+            '';
+          };
+          dockerdStart = pkgs.writeShellApplication {
+            name = "dockerd-start";
+            runtimeInputs = [
+              pkgs.coreutils
+              pkgs.docker
+              pkgs.rootlesskit
+              pkgs.slirp4netns
+              pkgs.iptables
+              pkgs.inotify-tools
+            ];
+            text = ''
+              pidfile="$1"
+              runtime="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+              export PATH="$PATH:/run/wrappers/bin"
+              setsid nohup dockerd-rootless >"$runtime/dockerd-rootless.log" 2>&1 &
+              echo $! >"$pidfile"
+              while [ ! -S "$runtime/docker.sock" ]; do
+                inotifywait -qq -e create "$runtime"
+              done
+            '';
+          };
+          containersUp = pkgs.writeShellApplication {
+            name = "containers-up";
+            runtimeInputs = [
+              pkgs.coreutils
+              pkgs.docker
+              pkgs.docker-compose
+            ];
+            text = ''
+              root="$1"
+              mkdir -p "$root/.direnv"
+              if ! docker info >/dev/null 2>&1; then
+                ${dockerdStart}/bin/dockerd-start "$root/.direnv/dockerd.pid"
+              fi
+              docker-compose -f "$root/packages/docker/compose.yaml" up -d
+              if [ -f "$root/.env.development.local" ]; then
+                docker-compose --env-file "$root/.env.development.local" -f "$root/tools/cloudflared/compose.yaml" up -d
+              fi
+              if ! { [ -f "$root/.direnv/d1-watch.pid" ] && kill -0 "$(cat "$root/.direnv/d1-watch.pid")" 2>/dev/null; }; then
+                (cd / && setsid nohup ${d1Watch}/bin/d1-watch "$root" >/dev/null 2>&1 & echo $! >"$root/.direnv/d1-watch.pid")
+              fi
             '';
           };
         in
@@ -52,17 +100,10 @@
               pkgs.pnpm
               pkgs.docker
               pkgs.docker-compose
+              containersUp
             ];
             shellHook = ''
               export DOCKER_HOST="''${DOCKER_HOST:-unix://''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/docker.sock}"
-              if docker info >/dev/null 2>&1; then
-                root="$PWD"
-                docker-compose -f "$root/packages/docker/compose.yaml" up -d --no-build
-                mkdir -p "$root/.direnv"
-                if ! { [ -f "$root/.direnv/d1-watch.pid" ] && kill -0 "$(cat "$root/.direnv/d1-watch.pid")" 2>/dev/null; }; then
-                  (cd / && setsid nohup ${d1Watch}/bin/d1-watch "$root" >/dev/null 2>&1 & echo $! >"$root/.direnv/d1-watch.pid")
-                fi
-              fi
             '';
           };
         });

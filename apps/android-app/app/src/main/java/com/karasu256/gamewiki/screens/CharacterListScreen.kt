@@ -1,14 +1,19 @@
 package com.karasu256.gamewiki.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,20 +42,39 @@ fun CharacterListScreen(
         onLoadMore = viewModel::loadNextPage,
     )
 
-    Box(modifier = modifier.fillMaxSize()) {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 56.dp),
-            state = gridState,
-            contentPadding = PaddingValues(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            items(state.characters, key = { it.id }) { character ->
-                CharacterIcon(
-                    character = character,
-                    attribute = state.attributes[character.attributeId],
-                )
+    PullToRefreshBox(
+        isRefreshing = state.isRefreshing,
+        onRefresh = viewModel::refresh,
+        modifier = modifier.fillMaxSize(),
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(state.games, key = { it.id }) { game ->
+                    val selected = state.selectedGame == game.id
+                    FilterChip(
+                        selected = selected,
+                        onClick = { viewModel.selectGame(if (selected) null else game.id) },
+                        label = { Text(game.abbreviation ?: game.id) },
+                    )
+                }
+            }
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 56.dp),
+                state = gridState,
+                contentPadding = PaddingValues(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                items(state.characters, key = { it.id }) { character ->
+                    CharacterIcon(
+                        character = character,
+                        attribute = state.attributes[character.attributeId],
+                    )
+                }
             }
         }
     }

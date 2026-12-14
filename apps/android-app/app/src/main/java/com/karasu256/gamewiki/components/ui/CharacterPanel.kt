@@ -16,12 +16,19 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -38,8 +45,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,13 +64,36 @@ import com.karasu256.gamewiki.screens.StatSlot
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
+data class EditableValue(
+    val value: Int,
+    val resetKey: Any,
+    val onChange: (Int) -> Unit,
+)
+
+data class EditableText(
+    val value: String,
+    val onChange: (String) -> Unit,
+)
+
+data class SkillEdit(
+    val name: EditableText,
+    val description: EditableText,
+)
+
+data class PanelEdit(
+    val hp: EditableValue?,
+    val attack: EditableValue?,
+    val skill: SkillEdit?,
+    val upperSkill: SkillEdit?,
+)
+
 @Composable
 fun CharacterPanel(
     character: Character,
     attribute: Attribute?,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    bodyHeight: Dp = 200.dp,
+    bodyHeight: Dp = 272.dp,
     iconSize: Dp = 72.dp,
     iconLift: Dp = 30.dp,
     iconMargin: Dp = 8.dp,
@@ -70,6 +106,9 @@ fun CharacterPanel(
     maxLevel: Int = 1,
     isMaxLevel: Boolean = false,
     onReload: () -> Unit = {},
+    onEdit: () -> Unit = {},
+    onSettings: (() -> Unit)? = null,
+    edit: PanelEdit? = null,
     reloadButtonSize: Dp = 48.dp,
     reloadButtonMargin: Dp = 12.dp,
     maxLevelColor: Color = Color(0xFF89FF93),
@@ -78,9 +117,9 @@ fun CharacterPanel(
     val rise = iconLift + iconMargin
     val tabWidth = iconSize + iconMargin * 2
     var showDiff by remember { mutableStateOf(false) }
-    LaunchedEffect(isMaxLevel) {
+    LaunchedEffect(isMaxLevel, edit == null) {
         showDiff = false
-        while (isMaxLevel) {
+        while (isMaxLevel && edit == null) {
             delay(diffIntervalMillis)
             showDiff = !showDiff
         }
@@ -104,45 +143,130 @@ fun CharacterPanel(
         ) {
             Box(modifier = Modifier.fillMaxSize().hitArea())
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = tabWidth + 8.dp, end = 16.dp, top = rise + 12.dp),
+                .padding(end = 16.dp, top = rise + 12.dp)
+                .verticalScroll(rememberScrollState()),
         ) {
-            BorderedContainer {
-                StatItem(
-                    icon = Icons.Filled.Favorite,
-                    label = stringResource(R.string.hp),
-                    stat = status.hp,
-                    showDiff = showDiff,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = tabWidth + 8.dp),
+            ) {
+                BorderedContainer {
+                    StatItem(
+                        icon = Icons.Filled.Favorite,
+                        label = stringResource(R.string.hp),
+                        stat = status.hp,
+                        showDiff = showDiff,
+                        editable = edit?.hp,
+                        editing = edit != null,
+                    )
+                    StatItem(
+                        icon = Icons.Filled.Bolt,
+                        label = stringResource(R.string.attack),
+                        stat = status.attack,
+                        showDiff = showDiff,
+                        editable = edit?.attack,
+                        editing = edit != null,
+                    )
+                }
+                LevelContainer(levelSlot = levelSlot, maxLevel = maxLevel, isMaxLevel = isMaxLevel)
+            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp),
+            ) {
+                SkillContainer(
+                    gameId = character.game,
+                    name = character.skillName,
+                    nameHint = stringResource(R.string.skill_name_hint),
+                    description = character.skillDescription,
+                    descriptionHint = stringResource(R.string.skill_hint),
+                    editable = edit?.skill,
+                    editing = edit != null,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                StatItem(
-                    icon = Icons.Filled.Bolt,
-                    label = stringResource(R.string.attack),
-                    stat = status.attack,
-                    showDiff = showDiff,
+                SkillContainer(
+                    gameId = character.game,
+                    name = character.upperSkillName,
+                    nameHint = stringResource(R.string.upper_skill_name_hint),
+                    description = character.upperSkillDescription,
+                    descriptionHint = stringResource(R.string.upper_skill_hint),
+                    editable = edit?.upperSkill,
+                    editing = edit != null,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-            LevelContainer(levelSlot = levelSlot, maxLevel = maxLevel, isMaxLevel = isMaxLevel)
         }
-        FilledIconButton(
-            onClick = onReload,
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = reloadColor,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ),
+        val reloadBottomGap = with(LocalDensity.current) { reloadButtonMargin.roundToPx() }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(reloadButtonMargin, Alignment.Bottom),
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .offset(y = -(reloadButtonSize + reloadButtonMargin))
-                .padding(end = reloadButtonMargin)
-                .size(reloadButtonSize),
+                .padding(end = DetailTopBarEndPadding + (FavoriteButtonSize - reloadButtonSize) / 2)
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    layout(placeable.width, 0) {
+                        placeable.place(0, -placeable.height - reloadBottomGap)
+                    }
+                },
         ) {
-            Icon(
-                imageVector = Icons.Filled.Refresh,
-                contentDescription = stringResource(R.string.reload),
-            )
+            if (edit != null && onSettings != null) {
+                FilledIconButton(
+                    onClick = onSettings,
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                    modifier = Modifier.size(reloadButtonSize),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Settings,
+                        contentDescription = stringResource(R.string.settings),
+                    )
+                }
+            }
+            FilledIconButton(
+                onClick = onEdit,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
+                modifier = Modifier.size(reloadButtonSize),
+            ) {
+                if (edit == null) {
+                    Icon(
+                        imageVector = Icons.Filled.Edit,
+                        contentDescription = stringResource(R.string.edit),
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = stringResource(R.string.confirm),
+                    )
+                }
+            }
+            FilledIconButton(
+                onClick = onReload,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = reloadColor,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
+                modifier = Modifier.size(reloadButtonSize),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = stringResource(R.string.reload),
+                )
+            }
         }
         CharacterIcon(
             character = character,
@@ -158,10 +282,26 @@ fun CharacterPanel(
 }
 
 @Composable
-private fun StatItem(icon: ImageVector, label: String, stat: StatSlot?, showDiff: Boolean) {
+private fun StatItem(
+    icon: ImageVector,
+    label: String,
+    stat: StatSlot?,
+    showDiff: Boolean,
+    editable: EditableValue?,
+    editing: Boolean,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(20.dp))
-        if (stat != null) {
+        if (editing) {
+            if (editable != null) {
+                NumberField(
+                    value = editable.value,
+                    resetKey = editable.resetKey,
+                    onChange = editable.onChange,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else if (stat != null) {
             Crossfade(
                 targetState = showDiff,
                 modifier = Modifier.weight(1f),
@@ -185,6 +325,30 @@ private fun StatItem(icon: ImageVector, label: String, stat: StatSlot?, showDiff
             }
         }
     }
+}
+
+@Composable
+private fun NumberField(
+    value: Int,
+    resetKey: Any,
+    onChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var text by remember(resetKey) { mutableStateOf(value.toString()) }
+    val color = MaterialTheme.colorScheme.onSurface
+    BasicTextField(
+        value = text,
+        onValueChange = { input ->
+            val digits = input.filter(Char::isDigit).take(9)
+            text = digits
+            onChange(digits.toIntOrNull() ?: 0)
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = color, textAlign = TextAlign.End),
+        cursorBrush = SolidColor(color),
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -233,15 +397,71 @@ private fun Modifier.widthFractionAtLeastContent(fraction: Float): Modifier =
     }
 
 @Composable
+private fun SkillContainer(
+    gameId: String,
+    name: String?,
+    nameHint: String,
+    description: String?,
+    descriptionHint: String,
+    editable: SkillEdit?,
+    editing: Boolean,
+    modifier: Modifier = Modifier,
+    descriptionLines: Int = 2,
+) {
+    val nameStyle = MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.onSurface)
+    val descriptionStyle = MaterialTheme.typography.bodyMedium
+        .copy(color = MaterialTheme.colorScheme.onSurface)
+    BorderedContainer(widthFraction = null, modifier = modifier) {
+        if (editing && editable != null) {
+            RichTextField(
+                value = editable.name.value,
+                onValueChange = editable.name.onChange,
+                gameId = gameId,
+                hint = nameHint,
+                style = nameStyle,
+                lines = 1,
+            )
+            RichTextField(
+                value = editable.description.value,
+                onValueChange = editable.description.onChange,
+                gameId = gameId,
+                hint = descriptionHint,
+                style = descriptionStyle,
+                lines = descriptionLines,
+            )
+        } else {
+            RichText(
+                text = name,
+                gameId = gameId,
+                style = nameStyle,
+                maxLines = 1,
+            )
+            RichText(
+                text = description,
+                gameId = gameId,
+                style = descriptionStyle,
+                minLines = descriptionLines,
+                maxLines = descriptionLines,
+            )
+        }
+    }
+}
+
+@Composable
 private fun BorderedContainer(
-    widthFraction: Float = 0.4f,
+    widthFraction: Float? = 0.4f,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
         shape = RoundedCornerShape(12.dp),
         border = CardDefaults.outlinedCardBorder(),
-        modifier = Modifier.widthFractionAtLeastContent(widthFraction),
+        modifier = if (widthFraction == null) {
+            modifier
+        } else {
+            modifier.widthFractionAtLeastContent(widthFraction)
+        },
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),

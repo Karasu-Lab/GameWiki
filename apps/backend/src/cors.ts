@@ -10,7 +10,7 @@ export const cors = (origin: string) =>
         headers: {
           "access-control-allow-origin": origin,
           "access-control-allow-private-network": "true",
-          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-methods": "GET, POST, PUT, OPTIONS",
           "access-control-allow-headers":
             request.headers.get("access-control-request-headers") ??
             "content-type",

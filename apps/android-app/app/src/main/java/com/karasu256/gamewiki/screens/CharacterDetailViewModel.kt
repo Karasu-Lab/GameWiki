@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
+import com.karasu256.gamewiki.data.CharacterDraft
 import com.karasu256.gamewiki.components.ui.SlotNumberController
 import com.karasu256.gamewiki.repository.AttributeRepository
 import com.karasu256.gamewiki.repository.CharacterRepository
@@ -54,10 +55,10 @@ class CharacterDetailViewModel(
             val current = _uiState.value.character
             val game = runCatching { gameRepository.getGames() }.getOrNull()
                 ?.firstOrNull { it.id == current.game }
-            val status = runCatching { repository.getCharacter(current.id) }.getOrNull()?.status
+            val fetched = runCatching { repository.getCharacter(current.id) }.getOrNull()
             _uiState.update {
                 it.copy(
-                    character = it.character.copy(status = status),
+                    character = fetched ?: it.character,
                     level = game?.minCharacterLevel ?: it.level,
                     minLevel = game?.minCharacterLevel ?: it.minLevel,
                     maxLevel = game?.maxCharacterLevel ?: it.maxLevel,
@@ -77,6 +78,17 @@ class CharacterDetailViewModel(
         val toMax = _uiState.value.isMinLevel
         _uiState.update { it.copy(level = if (toMax) it.defaultMaxLevel else it.minLevel) }
         if (toMax) levelSlot.toAfter() else levelSlot.toBefore()
+    }
+
+    fun applyEdited(draft: CharacterDraft) {
+        val toMax = draft.atMaxLevel
+        _uiState.update {
+            it.copy(
+                character = draft.character,
+                level = if (toMax) it.defaultMaxLevel else it.minLevel,
+            )
+        }
+        _uiState.value.levelSlot?.let { if (toMax) it.toAfter() else it.toBefore() }
     }
 
     fun toggleFavorite() = favoriteRepository.toggle(_uiState.value.character.id)

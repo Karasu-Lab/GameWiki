@@ -10,6 +10,12 @@ data class Rarity(
 )
 
 @Serializable
+data class Reaction(
+    val richTextId: String,
+    val conditional: Boolean,
+)
+
+@Serializable
 data class Game(
     val id: String,
     val abbreviation: String? = null,
@@ -18,6 +24,8 @@ data class Game(
     val defaultMaxCharacterLevel: Int,
     val characterLevelCaps: List<Int>,
     val rarities: List<Rarity>,
+    val damageTypes: List<String>,
+    val reactionDamageTypes: List<String>,
 ) {
     fun rarityColor(rarity: Int?): Color? =
         rarities.firstOrNull { it.rarity == rarity }

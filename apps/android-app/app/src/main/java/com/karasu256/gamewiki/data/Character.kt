@@ -29,6 +29,14 @@ data class Character(
     val createdAt: String,
     val name: String? = null,
     val status: CharacterStatus? = null,
+    val reactions: List<String>? = null,
+    val skillName: String? = null,
+    val skillDescription: String? = null,
+    val upperSkillName: String? = null,
+    val upperSkillDescription: String? = null,
+    val thumbnailOffsetX: Double = 0.0,
+    val thumbnailOffsetY: Double = 0.0,
+    val thumbnailScale: Double = 1.0,
 ) : java.io.Serializable
 
 @Serializable

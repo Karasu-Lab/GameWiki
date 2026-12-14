@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   index,
   integer,
+  primaryKey,
   real,
   sqliteTable,
   text,
@@ -62,6 +63,13 @@ export const characters = sqliteTable(
     rarity: integer("rarity"),
     iconUrl: text("icon_url"),
     thumbnailUrl: text("thumbnail_url"),
+    skillName: text("skill_name"),
+    skillDescription: text("skill_description"),
+    upperSkillName: text("upper_skill_name"),
+    upperSkillDescription: text("upper_skill_description"),
+    thumbnailOffsetX: real("thumbnail_offset_x").notNull().default(0),
+    thumbnailOffsetY: real("thumbnail_offset_y").notNull().default(0),
+    thumbnailScale: real("thumbnail_scale").notNull().default(1),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`(unixepoch())`),
@@ -134,6 +142,17 @@ export const genshinImpactCharacterStatus = sqliteTable(
     ascensionStat: text("ascension_stat").notNull(),
     ascensionStatAtMaxLevel: real("ascension_stat_at_max_level").notNull(),
   },
+);
+
+export const genshinImpactCharacterReactions = sqliteTable(
+  "genshin_impact_character_reactions",
+  {
+    characterId: text("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    richTextId: text("rich_text_id").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.characterId, table.richTextId] })],
 );
 
 export type ImageKind = (typeof images.kind.enumValues)[number];

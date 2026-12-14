@@ -99,6 +99,41 @@
       "when": 1797237600000,
       "tag": "0013_add_genshin_impact_character_status",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1797238200000,
+      "tag": "0014_add_thumbnail_transform",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1797238800000,
+      "tag": "0015_add_character_skills",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1797239400000,
+      "tag": "0016_split_character_skills",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797240000000,
+      "tag": "0017_migrate_attribute_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797240600000,
+      "tag": "0018_add_genshin_impact_character_reactions",
+      "breakpoints": true
     }
   ]
 }

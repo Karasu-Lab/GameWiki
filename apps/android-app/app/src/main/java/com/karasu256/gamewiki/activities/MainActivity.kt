@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import com.karasu256.gamewiki.navigation.CrossfadeTransitions
 import com.karasu256.gamewiki.navigation.DetailController
 import com.karasu256.gamewiki.screens.CharacterDetailScreen
+import com.karasu256.gamewiki.screens.CharacterEditScreen
 import com.karasu256.gamewiki.theme.DarkColorScheme
 import com.karasu256.gamewiki.theme.LightColorScheme
 import com.ramcosta.composedestinations.DestinationsNavHost
@@ -40,6 +41,15 @@ class MainActivity : ComponentActivity() {
                             character = selection.character,
                             attribute = selection.attribute,
                             onClose = detailController::close,
+                            onEdit = detailController::edit,
+                            edited = detailController.edited,
+                        )
+                    }
+                    detailController.editing?.let { draft ->
+                        CharacterEditScreen(
+                            draft = draft,
+                            onSaved = detailController::saved,
+                            onClose = detailController::closeEdit,
                         )
                     }
                 }

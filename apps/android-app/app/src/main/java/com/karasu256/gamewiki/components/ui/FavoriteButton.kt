@@ -9,8 +9,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.karasu256.gamewiki.R
+
+val FavoriteButtonSize: Dp = 56.dp
 
 @Composable
 fun FavoriteButton(
@@ -20,7 +23,7 @@ fun FavoriteButton(
 ) {
     IconButton(
         onClick = onToggle,
-        modifier = modifier.size(56.dp),
+        modifier = modifier.size(FavoriteButtonSize),
     ) {
         Icon(
             imageVector = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,

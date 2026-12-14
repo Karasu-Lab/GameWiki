@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+val DetailTopBarEndPadding: Dp = 12.dp
+
 @Composable
 fun DetailTopBar(
     hiddenFraction: () -> Float,
@@ -20,8 +22,10 @@ fun DetailTopBar(
     favorite: Boolean,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
+    onTitleChange: ((String) -> Unit)? = null,
+    showFavorite: Boolean = true,
     topPadding: Dp = 8.dp,
-    endPadding: Dp = 12.dp,
+    endPadding: Dp = DetailTopBarEndPadding,
     spacing: Dp = 12.dp,
 ) {
     Row(
@@ -35,12 +39,17 @@ fun DetailTopBar(
             hiddenFraction = hiddenFraction,
             title = title,
             onBack = onBack,
+            onTitleChange = onTitleChange,
             modifier = Modifier.weight(1f),
         )
         Spacer(modifier = Modifier.width(spacing))
-        FavoriteButton(
-            favorite = favorite,
-            onToggle = onToggleFavorite,
-        )
+        if (showFavorite) {
+            FavoriteButton(
+                favorite = favorite,
+                onToggle = onToggleFavorite,
+            )
+        } else {
+            Spacer(modifier = Modifier.width(FavoriteButtonSize))
+        }
     }
 }

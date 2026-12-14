@@ -48,6 +48,17 @@ class CharacterListViewModel(application: Application) : AndroidViewModel(applic
             val games = gameRepository.getGames()
             _uiState.update { it.copy(games = games) }
         }
+        viewModelScope.launch {
+            repository.updates.collect { updated ->
+                val local = updated.copy(status = null)
+                _uiState.update { state ->
+                    state.copy(
+                        characters = state.characters.map { if (it.id == local.id) local else it },
+                    )
+                }
+                store.replace(local)
+            }
+        }
         load(null)
     }
 

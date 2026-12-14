@@ -8,13 +8,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,6 +30,7 @@ fun AnchoredBar(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onTitleChange: ((String) -> Unit)? = null,
     color: Color = Color(0xFF56A200),
     contentColor: Color = Color.White,
     backButtonColor: Color = Color(0xFF483A18),
@@ -52,12 +56,23 @@ fun AnchoredBar(
             Text(text = stringResource(R.string.back))
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = title,
-            color = contentColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
-        )
+        if (onTitleChange == null) {
+            Text(
+                text = title,
+                color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        } else {
+            BasicTextField(
+                value = title,
+                onValueChange = onTitleChange,
+                singleLine = true,
+                textStyle = LocalTextStyle.current.copy(color = contentColor),
+                cursorBrush = SolidColor(contentColor),
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }

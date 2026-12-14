@@ -14,26 +14,31 @@
         let
           d1Watch = pkgs.writeShellApplication {
             name = "d1-watch";
-            runtimeInputs = [ pkgs.docker pkgs.docker-compose ];
+            runtimeInputs = [
+              pkgs.coreutils
+              pkgs.docker
+              pkgs.docker-compose
+            ];
             text = ''
               root="$1"
-              idle=0
               cd /
-              while [ "$(docker inspect -f '{{.State.Running}}' gamewiki-d1 2>/dev/null)" = true ]; do
-                users=0
+              while true; do
+                users=()
                 for p in /proc/[0-9]*; do
-                  [ "$p" = "/proc/$$" ] && continue
+                  pid=$(basename "$p")
+                  [ "$pid" = "$$" ] && continue
                   cwd=$(readlink "$p/cwd" 2>/dev/null) || continue
                   case "$cwd" in
-                    "$root" | "$root"/*) users=$((users + 1)) ;;
+                    "$root" | "$root"/*) users+=("$pid") ;;
                   esac
                 done
-                if [ "$users" -eq 0 ]; then idle=$((idle + 1)); else idle=0; fi
-                if [ "$idle" -ge 3 ]; then
+                if [ "''${#users[@]}" -eq 0 ]; then
                   docker-compose -f "$root/packages/docker/compose.yaml" stop
                   break
                 fi
-                sleep 10
+                for pid in "''${users[@]}"; do
+                  tail --pid="$pid" -f /dev/null
+                done
               done
               rm -f "$root/.direnv/d1-watch.pid"
             '';

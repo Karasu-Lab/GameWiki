@@ -78,6 +78,13 @@
       "when": 1797235862955,
       "tag": "0010_add_wuthering_waves",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797236400000,
+      "tag": "0011_add_attribute_translations",
+      "breakpoints": true
     }
   ]
 }

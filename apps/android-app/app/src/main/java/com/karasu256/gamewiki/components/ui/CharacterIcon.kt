@@ -3,6 +3,7 @@ package com.karasu256.gamewiki.components.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,11 +35,25 @@ fun CharacterIcon(
     character: Character,
     modifier: Modifier = Modifier,
     attribute: Attribute? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(with(LocalDensity.current) { 30.toDp() })
     val imageLoader = ImageRepository.loader(LocalContext.current)
 
-    Box(modifier = modifier.fillMaxWidth().aspectRatio(1f)) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
+            .then(
+                if (onLongClick == null) {
+                    Modifier
+                } else {
+                    Modifier
+                        .clip(shape)
+                        .combinedClickable(onClick = {}, onLongClick = onLongClick)
+                },
+            ),
+    ) {
         AsyncImage(
             model = character.iconUrl,
             imageLoader = imageLoader,

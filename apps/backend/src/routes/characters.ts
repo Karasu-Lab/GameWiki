@@ -1,4 +1,4 @@
-import { Elysia } from "elysia";
+import { Elysia, NotFoundError } from "elysia";
 import { z } from "zod";
 import type { CharacterSource } from "../data/games/source";
 import { language, languageQuerySchema, localeSchema } from "../language";
@@ -45,6 +45,17 @@ export const characters = (
           .catchall(z.string()),
         paginate: true,
       },
+    )
+    .get(
+      "/:id",
+      async ({ params, language }) => {
+        const character = await repositories[0]!.findById(params.id, language);
+        if (!character) {
+          throw new NotFoundError();
+        }
+        return character;
+      },
+      { params: z.object({ id: z.string() }) },
     )
     .post(
       "/",

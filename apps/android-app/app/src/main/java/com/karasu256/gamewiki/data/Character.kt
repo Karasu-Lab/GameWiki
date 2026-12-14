@@ -16,7 +16,7 @@ data class Character(
     val thumbnailUrl: String? = null,
     val createdAt: String,
     val name: String? = null,
-)
+) : java.io.Serializable
 
 @Serializable
 data class ImportCharactersRequest(

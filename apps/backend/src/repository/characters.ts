@@ -119,31 +119,8 @@ export abstract class CharacterRepository<
         : this.filterSchema.parse(query),
       allGames,
     );
-    const localized = alias(characterTranslations, "localized");
-    const fallback = alias(characterTranslations, "fallback");
     const [items, total] = await Promise.all([
-      this.db
-        .select({
-          ...getTableColumns(characters),
-          name: sql<
-            string | null
-          >`coalesce(${localized.name}, ${fallback.name})`,
-        })
-        .from(characters)
-        .leftJoin(
-          localized,
-          and(
-            eq(localized.characterId, characters.id),
-            eq(localized.locale, language),
-          ),
-        )
-        .leftJoin(
-          fallback,
-          and(
-            eq(fallback.characterId, characters.id),
-            eq(fallback.locale, localeSchema.options[0]),
-          ),
-        )
+      this.localizedSelect(language)
         .where(where)
         .orderBy(sql`${characters}.rowid`)
         .limit(range.limit)
@@ -151,5 +128,37 @@ export abstract class CharacterRepository<
       this.count(where),
     ]);
     return { items, total };
+  }
+
+  async findById(id: string, language: Language) {
+    const [item] = await this.localizedSelect(language)
+      .where(eq(characters.id, id))
+      .limit(1);
+    return item ?? null;
+  }
+
+  private localizedSelect(language: Language) {
+    const localized = alias(characterTranslations, "localized");
+    const fallback = alias(characterTranslations, "fallback");
+    return this.db
+      .select({
+        ...getTableColumns(characters),
+        name: sql<string | null>`coalesce(${localized.name}, ${fallback.name})`,
+      })
+      .from(characters)
+      .leftJoin(
+        localized,
+        and(
+          eq(localized.characterId, characters.id),
+          eq(localized.locale, language),
+        ),
+      )
+      .leftJoin(
+        fallback,
+        and(
+          eq(fallback.characterId, characters.id),
+          eq(fallback.locale, localeSchema.options[0]),
+        ),
+      );
   }
 }

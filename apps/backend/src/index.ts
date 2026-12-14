@@ -3,6 +3,7 @@ import { GenshinImpactSource } from "./data/games/genshin_impact";
 import { cors } from "./cors";
 import { envelope } from "./envelope";
 import { environment } from "./environment";
+import { favicon } from "./favicon";
 import { CharacterTranslationRepository } from "./repository/character_translations";
 import { GenshinImpactCharacterRepository } from "./repository/genshin_impact_characters";
 import { characters } from "./routes/characters";
@@ -10,6 +11,7 @@ import { characters } from "./routes/characters";
 const app = new Elysia()
   .use(cors("https://wiki.hoyolab.com"))
   .use(envelope)
+  .use(favicon)
   .use(
     characters(
       [new GenshinImpactCharacterRepository()],

@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -35,6 +36,13 @@ class SlotNumberController(
 ) {
     var target by mutableIntStateOf(if (atAfter) after else before)
         private set
+
+    var settled by mutableIntStateOf(target)
+        private set
+
+    fun settle(value: Int) {
+        settled = value
+    }
 
     fun toAfter() {
         target = after
@@ -52,10 +60,11 @@ fun SlotNumberText(
     style: TextStyle = LocalTextStyle.current,
     durationMillis: Int = 600,
 ) {
-    val progress = remember(controller) { Animatable(controller.target.toFloat()) }
+    val progress = remember(controller) { Animatable(controller.settled.toFloat()) }
     LaunchedEffect(controller) {
-        snapshotFlow { controller.target }.collect {
+        snapshotFlow { controller.target }.collectLatest {
             progress.animateTo(it.toFloat(), tween(durationMillis))
+            controller.settle(it)
         }
     }
 

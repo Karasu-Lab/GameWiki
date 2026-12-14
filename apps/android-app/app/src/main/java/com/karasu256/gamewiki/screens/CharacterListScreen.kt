@@ -53,8 +53,8 @@ fun CharacterListScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val gridState = rememberLazyGridState()
-    val shown = remember { mutableSetOf<String>() }
-    val revealQueue = remember(itemDelay) { RevealQueue(itemDelay) }
+    val shown = remember(state.selectedGame) { mutableSetOf<String>() }
+    val revealQueue = remember(itemDelay, state.selectedGame) { RevealQueue(itemDelay) }
 
     LoadMoreEffect(
         gridState = gridState,
@@ -93,6 +93,7 @@ fun CharacterListScreen(
                     val attribute = state.attributes[character.attributeId]
                     DelayedItem(
                         id = character.id,
+                        resetKey = state.selectedGame,
                         queue = revealQueue,
                         shown = shown,
                         modifier = Modifier.animateItem(),
@@ -118,13 +119,14 @@ private class RevealQueue(private val interval: Duration) {
 @Composable
 private fun DelayedItem(
     id: String,
+    resetKey: Any?,
     queue: RevealQueue,
     shown: MutableSet<String>,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    var visible by remember(id) { mutableStateOf(id in shown) }
-    LaunchedEffect(id) {
+    var visible by remember(id, resetKey) { mutableStateOf(id in shown) }
+    LaunchedEffect(id, resetKey) {
         if (!visible) {
             queue.awaitTurn()
             shown += id

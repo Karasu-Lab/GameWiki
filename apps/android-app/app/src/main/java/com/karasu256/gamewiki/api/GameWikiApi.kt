@@ -1,5 +1,6 @@
 package com.karasu256.gamewiki.api
 
+import android.content.res.Resources
 import com.karasu256.gamewiki.BuildConfig
 import com.karasu256.gamewiki.data.ApiResponse
 import com.karasu256.gamewiki.data.Attribute
@@ -16,11 +17,13 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
@@ -45,6 +48,8 @@ class GameWikiApi(
             name?.let { parameter("name", it) }
             filters.forEach { (key, value) -> parameter(key, value) }
         }.unwrap()
+
+    suspend fun getCharacter(id: String): Character = client.get("characters/$id").unwrap()
 
     suspend fun getGenshinImpactCharacters(
         filter: GenshinImpactFilter = GenshinImpactFilter(),
@@ -88,6 +93,14 @@ class GameWikiApi(
     }
 
     companion object {
+        private fun acceptLanguage(): String {
+            val locales = Resources.getSystem().configuration.locales
+            return (0 until locales.size()).joinToString(",") { index ->
+                val tag = locales[index].toLanguageTag()
+                if (index == 0) tag else "$tag;q=${"%.1f".format(java.util.Locale.ROOT, 1.0 - index * 0.1)}"
+            }
+        }
+
         fun createHttpClient(): HttpClient =
             HttpClient(OkHttp) {
                 install(ContentNegotiation) {
@@ -99,6 +112,7 @@ class GameWikiApi(
                     )
                 }
                 defaultRequest {
+                    header(HttpHeaders.AcceptLanguage, acceptLanguage())
                     url("${BuildConfig.API_HOST}/api/v1/")
                 }
             }

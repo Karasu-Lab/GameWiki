@@ -23,4 +23,12 @@ object CharacterRepository : CacheableRepository() {
         ) {
             api.getCharacters(game, page, pageSize, lang, name, filters)
         }
+
+    suspend fun getCharacter(
+        id: String,
+        forceRefresh: Boolean = false,
+    ): Character =
+        cached(key = "character:$id", forceRefresh = forceRefresh) {
+            api.getCharacter(id)
+        }
 }

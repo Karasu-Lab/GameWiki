@@ -27,6 +27,26 @@ export const attributes = sqliteTable(
   (table) => [uniqueIndex("attributes_game_key_idx").on(table.game, table.key)],
 );
 
+export const attributeTranslations = sqliteTable(
+  "attribute_translations",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => createId()),
+    attributeId: text("attribute_id")
+      .notNull()
+      .references(() => attributes.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    name: text("name").notNull(),
+  },
+  (table) => [
+    uniqueIndex("attribute_translations_attribute_locale_idx").on(
+      table.attributeId,
+      table.locale,
+    ),
+  ],
+);
+
 export const characters = sqliteTable(
   "characters",
   {

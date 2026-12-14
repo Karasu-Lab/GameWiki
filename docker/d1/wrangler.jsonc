@@ -1,0 +1,12 @@
+{
+  "name": "gamewiki-d1",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-14",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gamewiki",
+      "database_id": "local",
+    },
+  ],
+}

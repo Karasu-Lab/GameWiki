@@ -1,0 +1,22 @@
+{
+  "name": "gamewiki",
+  "private": true,
+  "packageManager": "pnpm@12.14.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "format": "prettier --write .",
+    "prepare": "simple-git-hooks"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm lint-staged"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
+  },
+  "devDependencies": {
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "simple-git-hooks": "^2.14.0",
+    "turbo": "^2.11.14"
+  }
+}

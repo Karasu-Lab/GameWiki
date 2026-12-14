@@ -8,6 +8,11 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+export const games = sqliteTable("games", {
+  id: text("id").primaryKey(),
+  abbreviation: text("abbreviation"),
+});
+
 export const attributes = sqliteTable(
   "attributes",
   {

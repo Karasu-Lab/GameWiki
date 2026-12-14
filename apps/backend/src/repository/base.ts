@@ -1,5 +1,5 @@
 import { count, getTableColumns, type SQL } from "drizzle-orm";
-import type { SQLiteTable } from "drizzle-orm/sqlite-core";
+import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
 import { database } from "../database";
 
 export interface PageRange {
@@ -37,12 +37,23 @@ export abstract class Repository<TTable extends SQLiteTable> {
 
   async insertMany(rows: TTable["$inferInsert"][]): Promise<void> {
     const columnCount = Object.keys(getTableColumns(this.table)).length;
-    const chunkSize = Math.max(1, Math.floor(this.maxBoundParameters / columnCount));
+    const chunkSize = Math.max(
+      1,
+      Math.floor(this.maxBoundParameters / columnCount),
+    );
+    const conflict = this.conflictUpdate();
     for (let start = 0; start < rows.length; start += chunkSize) {
-      await this.db
+      const insert = this.db
         .insert(this.table)
-        .values(rows.slice(start, start + chunkSize))
-        .onConflictDoNothing();
+        .values(rows.slice(start, start + chunkSize));
+      await (conflict
+        ? insert.onConflictDoUpdate(conflict as never)
+        : insert.onConflictDoNothing());
     }
+  }
+
+  protected conflictUpdate():
+    { target: SQLiteColumn[]; set: Record<string, SQL> } | undefined {
+    return undefined;
   }
 }

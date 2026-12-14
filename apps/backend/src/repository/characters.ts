@@ -3,6 +3,7 @@ import {
   eq,
   exists,
   getTableColumns,
+  inArray,
   like,
   sql,
   type SQL,
@@ -11,7 +12,12 @@ import { alias } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { localeSchema, type Language } from "../language";
-import { characters, characterTranslations, type NewCharacter } from "../schema";
+import {
+  attributes,
+  characters,
+  characterTranslations,
+  type NewCharacter,
+} from "../schema";
 import { urlSchema } from "../url";
 import { Repository, type PageRange } from "./base";
 
@@ -38,6 +44,34 @@ export abstract class CharacterRepository<
     return [];
   }
 
+  protected byAttribute(key: string | undefined): SQL | undefined {
+    return key
+      ? inArray(
+          characters.attributeId,
+          this.db
+            .select({ id: attributes.id })
+            .from(attributes)
+            .where(
+              and(eq(attributes.game, this.game), eq(attributes.key, key)),
+            ),
+        )
+      : undefined;
+  }
+
+  protected override conflictUpdate() {
+    return {
+      target: [characters.game, characters.externalId],
+      set: {
+        attributeId: sql`excluded.attribute_id`,
+        weaponType: sql`excluded.weapon_type`,
+        affiliation: sql`excluded.affiliation`,
+        rarity: sql`excluded.rarity`,
+        iconUrl: sql`excluded.icon_url`,
+        thumbnailUrl: sql`excluded.thumbnail_url`,
+      },
+    };
+  }
+
   override insertMany(rows: NewCharacter[]) {
     return super.insertMany(z.array(characterInsertSchema).parse(rows));
   }
@@ -50,9 +84,9 @@ export abstract class CharacterRepository<
     return new Map(rows.map(({ id, externalId }) => [externalId, id]));
   }
 
-  private buildWhere(filter: TFilter): SQL | undefined {
+  private buildWhere(filter: TFilter, allGames: boolean): SQL | undefined {
     return and(
-      eq(characters.game, this.game),
+      allGames ? undefined : eq(characters.game, this.game),
       filter.name
         ? exists(
             this.db
@@ -69,19 +103,31 @@ export abstract class CharacterRepository<
               ),
           )
         : undefined,
-      ...this.conditions(filter),
+      ...(allGames ? [] : this.conditions(filter)),
     );
   }
 
-  async search(query: unknown, language: Language, range: PageRange) {
-    const where = this.buildWhere(this.filterSchema.parse(query));
+  async search(
+    query: unknown,
+    language: Language,
+    range: PageRange,
+    allGames = false,
+  ) {
+    const where = this.buildWhere(
+      allGames
+        ? (characterFilterSchema.parse(query) as TFilter)
+        : this.filterSchema.parse(query),
+      allGames,
+    );
     const localized = alias(characterTranslations, "localized");
     const fallback = alias(characterTranslations, "fallback");
     const [items, total] = await Promise.all([
       this.db
         .select({
           ...getTableColumns(characters),
-          name: sql<string | null>`coalesce(${localized.name}, ${fallback.name})`,
+          name: sql<
+            string | null
+          >`coalesce(${localized.name}, ${fallback.name})`,
         })
         .from(characters)
         .leftJoin(

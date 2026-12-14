@@ -15,7 +15,6 @@ export const characters = (
 ) => {
   const game = z
     .string()
-    .default(repositories[0]!.game)
     .refine(
       (game) =>
         repositories.some((repository) => repository.game === game) &&
@@ -28,20 +27,21 @@ export const characters = (
     .get(
       "/",
       async ({ query, pagination, paginated, language }) => {
-        const repository = repositories.find(
-          ({ game }) => game === query.game,
-        )!;
+        const repository =
+          repositories.find(({ game }) => game === query.game) ??
+          repositories[0]!;
         const { items, total } = await repository.search(
           query,
           language,
           pagination,
+          query.game === undefined,
         );
         return paginated(items, total, pagination);
       },
       {
         query: paginationQuerySchema
           .extend(languageQuerySchema.shape)
-          .extend({ game })
+          .extend({ game: game.optional() })
           .catchall(z.string()),
         paginate: true,
       },

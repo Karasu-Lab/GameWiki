@@ -1,5 +1,6 @@
 package com.karasu256.gamewiki.components.ui
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,11 +14,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -37,13 +42,19 @@ fun CharacterIcon(
     attribute: Attribute? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val shape = RoundedCornerShape(with(LocalDensity.current) { 30.toDp() })
-    val imageLoader = ImageRepository.loader(LocalContext.current)
+    val density = LocalDensity.current
+    val shape = remember(density) { RoundedCornerShape(with(density) { 30.toDp() }) }
+    var loaded by remember(character.iconUrl) { mutableStateOf(false) }
+    val alpha = animateFloatAsState(if (loaded) 1f else 0f)
+    val borderColor = remember(attribute?.color) {
+        attribute?.let { Color(android.graphics.Color.parseColor(it.color)) }
+    }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(1f)
+            .graphicsLayer { this.alpha = alpha.value }
             .then(
                 if (onLongClick == null) {
                     Modifier
@@ -56,42 +67,49 @@ fun CharacterIcon(
     ) {
         AsyncImage(
             model = character.iconUrl,
-            imageLoader = imageLoader,
+            imageLoader = ImageRepository.loader(LocalContext.current),
             contentDescription = character.name,
             contentScale = ContentScale.Crop,
+            onSuccess = { loaded = true },
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
                 .then(
-                    if (attribute == null) {
+                    if (borderColor == null) {
                         Modifier
                     } else {
-                        Modifier.border(
-                            2.dp,
-                            Color(android.graphics.Color.parseColor(attribute.color)),
-                            shape,
-                        )
+                        Modifier.border(2.dp, borderColor, shape)
                     },
                 ),
         )
         if (attribute != null) {
-            val context = LocalContext.current
-            val icon by produceState<CoilImage?>(null, attribute) {
-                value = runCatching { AttributeIconRepository.getIcon(context, attribute) }.getOrNull()
-            }
-            icon?.let {
-                Image(
-                    painter = it.asPainter(context),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .fillMaxWidth(0.3f)
-                        .aspectRatio(1f)
-                        .background(Color.White, CircleShape)
-                        .clip(CircleShape)
-                        .padding(2.dp),
-                )
-            }
+            AttributeBadge(
+                attribute = attribute,
+                modifier = Modifier.align(Alignment.TopStart),
+            )
         }
+    }
+}
+
+@Composable
+private fun AttributeBadge(
+    attribute: Attribute,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val icon by produceState<CoilImage?>(null, attribute) {
+        value = runCatching { AttributeIconRepository.getIcon(context, attribute) }.getOrNull()
+    }
+    icon?.let {
+        Image(
+            painter = it.asPainter(context),
+            contentDescription = null,
+            modifier = modifier
+                .fillMaxWidth(0.3f)
+                .aspectRatio(1f)
+                .background(Color.White, CircleShape)
+                .clip(CircleShape)
+                .padding(2.dp),
+        )
     }
 }

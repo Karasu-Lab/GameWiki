@@ -16,7 +16,8 @@ object AttributeIconRepository : CacheableRepository() {
     ): Image? {
         val url = attribute.iconUrl ?: return null
         return cached(key = "attribute-icon:${attribute.id}:$url", forceRefresh = forceRefresh) {
-            val request = ImageRequest.Builder(context).data(url).build()
+            val size = (64 * context.resources.displayMetrics.density).toInt()
+            val request = ImageRequest.Builder(context).data(url).size(size).build()
             when (val result = ImageRepository.loader(context).execute(request)) {
                 is SuccessResult -> result.image
                 is ErrorResult -> throw result.throwable

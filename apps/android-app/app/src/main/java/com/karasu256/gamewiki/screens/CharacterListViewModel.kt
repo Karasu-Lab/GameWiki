@@ -1,6 +1,7 @@
 package com.karasu256.gamewiki.screens
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
@@ -8,7 +9,10 @@ import com.karasu256.gamewiki.data.Game
 import com.karasu256.gamewiki.repository.AttributeRepository
 import com.karasu256.gamewiki.repository.CharacterRepository
 import com.karasu256.gamewiki.repository.GameRepository
+import com.karasu256.gamewiki.repository.LocalCharacterStore
+import com.karasu256.gamewiki.repository.StoredCharacters
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,30 +30,31 @@ data class CharacterListUiState(
     val selectedGame: String? = null,
 )
 
-class CharacterListViewModel(
-    private val repository: CharacterRepository = CharacterRepository,
-    private val attributeRepository: AttributeRepository = AttributeRepository,
-    private val gameRepository: GameRepository = GameRepository,
-) : ViewModel() {
+class CharacterListViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = CharacterRepository
+    private val attributeRepository = AttributeRepository
+    private val gameRepository = GameRepository
+    private val store = LocalCharacterStore.of(application)
+
     private val _uiState = MutableStateFlow(CharacterListUiState())
     val uiState: StateFlow<CharacterListUiState> = _uiState.asStateFlow()
 
     private var nextPage = 1
     private var loadJob: Job? = null
+    private val seenIds = mutableSetOf<String>()
 
     init {
         viewModelScope.launch {
             val games = gameRepository.getGames()
             _uiState.update { it.copy(games = games) }
         }
-        loadNextPage()
+        load(null)
     }
 
     fun selectGame(game: String?) {
         if (_uiState.value.selectedGame == game) return
 
         loadJob?.cancel()
-        nextPage = 1
         _uiState.update {
             it.copy(
                 selectedGame = game,
@@ -58,7 +63,7 @@ class CharacterListViewModel(
                 endReached = false,
             )
         }
-        loadNextPage()
+        load(game)
     }
 
     fun refresh() {
@@ -67,20 +72,13 @@ class CharacterListViewModel(
         repository.clearCache()
         attributeRepository.clearCache()
         nextPage = 1
+        seenIds.clear()
         _uiState.update { it.copy(isRefreshing = true, isLoading = false, endReached = false) }
         loadJob = viewModelScope.launch {
             try {
                 val games = gameRepository.getGames()
-                val (characters, attributes) = fetchPage(_uiState.value.selectedGame)
-                nextPage++
-                _uiState.update {
-                    it.copy(
-                        games = games,
-                        characters = characters,
-                        endReached = characters.isEmpty(),
-                        attributes = attributes,
-                    )
-                }
+                _uiState.update { it.copy(games = games) }
+                loadPages(_uiState.value.selectedGame, untilEnd = true)
             } finally {
                 if (isActive) _uiState.update { it.copy(isRefreshing = false) }
             }
@@ -92,21 +90,68 @@ class CharacterListViewModel(
         if (current.isLoading || current.isRefreshing || current.endReached) return
 
         _uiState.update { it.copy(isLoading = true) }
+        loadJob = viewModelScope.launch { loadPages(current.selectedGame, untilEnd = false) }
+    }
+
+    private fun load(game: String?) {
+        nextPage = 1
+        seenIds.clear()
+        _uiState.update { it.copy(isLoading = true) }
         loadJob = viewModelScope.launch {
-            try {
-                val (characters, attributes) = fetchPage(current.selectedGame)
-                nextPage++
+            val stored = store.read(game)
+            if (stored != null) {
                 _uiState.update {
                     it.copy(
-                        characters = it.characters + characters,
-                        endReached = characters.isEmpty(),
-                        attributes = it.attributes + attributes,
+                        characters = stored.characters,
+                        attributes = it.attributes + stored.attributes,
                     )
                 }
-            } finally {
-                if (isActive) _uiState.update { it.copy(isLoading = false) }
             }
+            loadPages(game, untilEnd = stored != null)
         }
+    }
+
+    private suspend fun loadPages(game: String?, untilEnd: Boolean) {
+        _uiState.update { it.copy(isLoading = true) }
+        try {
+            do {
+                val (page, attributes) = fetchPage(game)
+                nextPage++
+                seenIds += page.map { it.id }
+                val end = page.isEmpty()
+                _uiState.update { state ->
+                    state.copy(
+                        characters = merge(state.characters, page, finished = end),
+                        endReached = end,
+                        attributes = state.attributes + attributes,
+                    )
+                }
+                persist(game)
+            } while (untilEnd && !end)
+        } finally {
+            if (currentCoroutineContext().isActive) _uiState.update { it.copy(isLoading = false) }
+        }
+    }
+
+    private fun merge(
+        local: List<Character>,
+        server: List<Character>,
+        finished: Boolean,
+    ): List<Character> {
+        val serverById = server.associateBy { it.id }
+        val localIds = local.mapTo(HashSet()) { it.id }
+        val merged = local.map { character ->
+            serverById[character.id]?.takeIf { it != character } ?: character
+        } + server.filter { it.id !in localIds }
+        if (!finished) return merged
+
+        val order = seenIds.withIndex().associate { (index, id) -> id to index }
+        return merged.filter { it.id in order }.sortedBy { order.getValue(it.id) }
+    }
+
+    private suspend fun persist(game: String?) {
+        val state = _uiState.value
+        store.write(game, StoredCharacters(state.characters, state.attributes))
     }
 
     private suspend fun fetchPage(game: String?): Pair<List<Character>, Map<String, Attribute>> {

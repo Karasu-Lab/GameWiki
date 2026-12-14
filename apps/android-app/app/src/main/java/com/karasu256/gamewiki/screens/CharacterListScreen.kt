@@ -101,6 +101,9 @@ fun CharacterListScreen(
                         CharacterIcon(
                             character = character,
                             attribute = attribute,
+                            backgroundColor = state.games
+                                .firstOrNull { it.id == character.game }
+                                ?.rarityColor(character.rarity),
                             onLongClick = { detailController.open(character, attribute) },
                         )
                     }

@@ -1,6 +1,7 @@
 package com.karasu256.gamewiki.screens
 
 import androidx.lifecycle.ViewModel
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
@@ -25,6 +26,7 @@ data class CharacterDetailUiState(
     val maxLevel: Int = 1,
     val defaultMaxLevel: Int = 1,
     val levelCaps: List<Int> = emptyList(),
+    val rarityColor: Color? = null,
     val levelSlot: SlotNumberController? = null,
 ) {
     val isMaxLevel: Boolean get() = level >= defaultMaxLevel
@@ -61,6 +63,7 @@ class CharacterDetailViewModel(
                     maxLevel = game?.maxCharacterLevel ?: it.maxLevel,
                     defaultMaxLevel = game?.defaultMaxCharacterLevel ?: it.defaultMaxLevel,
                     levelCaps = game?.characterLevelCaps ?: it.levelCaps,
+                    rarityColor = game?.rarityColor(it.character.rarity),
                     levelSlot = game?.let { g ->
                         SlotNumberController(g.minCharacterLevel, g.defaultMaxCharacterLevel)
                     },

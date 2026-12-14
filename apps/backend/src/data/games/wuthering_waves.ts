@@ -100,6 +100,10 @@ export class WutheringWavesSource extends CharacterSource {
     defaultMaxCharacterLevel: 80,
     characterLevelCaps: [80],
   };
+  readonly rarities = [
+    { rarity: 4, color: "#B711BD" },
+    { rarity: 5, color: "#e8d60e" },
+  ];
 
   parseSnapshots(
     snapshots: Partial<Record<Language, unknown>>,

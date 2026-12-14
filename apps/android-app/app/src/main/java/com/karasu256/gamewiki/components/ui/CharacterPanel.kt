@@ -65,6 +65,7 @@ fun CharacterPanel(
     fillet: Dp = 8.dp,
     bodyCorner: Dp = 24.dp,
     status: CharacterStatusUiState = CharacterStatusUiState(),
+    rarityColor: Color? = null,
     levelSlot: SlotNumberController? = null,
     maxLevel: Int = 1,
     isMaxLevel: Boolean = false,
@@ -146,6 +147,7 @@ fun CharacterPanel(
         CharacterIcon(
             character = character,
             attribute = attribute,
+            backgroundColor = rarityColor,
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = iconMargin, bottom = bodyHeight - iconSize)

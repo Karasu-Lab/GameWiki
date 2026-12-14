@@ -17,13 +17,20 @@ export const characterStatusSchema = z.object({
   attack: statValueSchema,
 });
 
+export const characterRaritySchema = z.object({
+  rarity: z.number().int().positive(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
 export const gameSchema = z
   .object({
     id: z.string(),
     abbreviation: z.string().nullable(),
+    rarities: z.array(characterRaritySchema).min(1),
   })
   .extend(characterLevelRangeSchema.shape);
 
 export type CharacterStatus = z.infer<typeof characterStatusSchema>;
+export type CharacterRarity = z.infer<typeof characterRaritySchema>;
 export type CharacterLevelRange = z.infer<typeof characterLevelRangeSchema>;
 export type GameResponse = z.infer<typeof gameSchema>;

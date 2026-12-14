@@ -149,6 +149,7 @@ fun CharacterDetailScreen(
                     character = state.character,
                     attribute = state.attribute,
                     status = statusState,
+                    rarityColor = state.rarityColor,
                     levelSlot = state.levelSlot,
                     maxLevel = state.maxLevel,
                     isMaxLevel = state.isMaxLevel,

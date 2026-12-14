@@ -94,6 +94,32 @@ export const characterTranslations = sqliteTable(
   ],
 );
 
+export const images = sqliteTable(
+  "images",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => createId()),
+    characterId: text("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["icon", "thumbnail"] }).notNull(),
+    sourceUrl: text("source_url").notNull(),
+    hash: text("hash").notNull(),
+    contentType: text("content_type").notNull(),
+    size: integer("size").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [
+    uniqueIndex("images_character_kind_idx").on(table.characterId, table.kind),
+    index("images_hash_idx").on(table.hash),
+  ],
+);
+
+export type ImageKind = (typeof images.kind.enumValues)[number];
+export type NewImage = typeof images.$inferInsert;
 export type Attribute = typeof attributes.$inferSelect;
 export type Character = typeof characters.$inferSelect;
 export type NewCharacter = typeof characters.$inferInsert;

@@ -1,10 +1,13 @@
 import { Elysia } from "elysia";
+import { CdnClient } from "./cdn";
 import { GenshinImpactSource } from "./data/games/genshin_impact";
 import { WutheringWavesSource } from "./data/games/wuthering_waves";
 import { cors } from "./cors";
 import { envelope } from "./envelope";
 import { environment } from "./environment";
 import { favicon } from "./favicon";
+import { ImagePipeline } from "./images";
+import { ImageRepository } from "./repository/images";
 import { AttributeRepository } from "./repository/attributes";
 import { CharacterTranslationRepository } from "./repository/character_translations";
 import { GenshinImpactCharacterRepository } from "./repository/genshin_impact_characters";
@@ -16,6 +19,15 @@ import { games } from "./routes/games";
 
 const attributeRepository = new AttributeRepository();
 const sources = [new GenshinImpactSource(), new WutheringWavesSource()];
+const characterRepositories = [
+  new GenshinImpactCharacterRepository(),
+  new WutheringWavesCharacterRepository(),
+];
+const images = new ImagePipeline(
+  new ImageRepository(),
+  new CdnClient(environment.CDN_URL, environment.CDN_HOST),
+  characterRepositories,
+);
 
 const app = new Elysia()
   .use(cors("https://wiki.hoyolab.com"))
@@ -23,13 +35,11 @@ const app = new Elysia()
   .use(favicon)
   .use(
     characters(
-      [
-        new GenshinImpactCharacterRepository(),
-        new WutheringWavesCharacterRepository(),
-      ],
+      characterRepositories,
       new CharacterTranslationRepository(),
       sources,
       attributeRepository,
+      images,
     ),
   )
   .use(games(new GameRepository()))

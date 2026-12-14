@@ -82,9 +82,11 @@
               if ! docker info >/dev/null 2>&1; then
                 ${dockerdStart}/bin/dockerd-start "$root/.direnv/dockerd.pid"
               fi
-              docker-compose -f "$root/packages/docker/compose.yaml" up -d
               if [ -f "$root/.env.development.local" ]; then
+                docker-compose --env-file "$root/.env.development.local" -f "$root/packages/docker/compose.yaml" up -d
                 docker-compose --env-file "$root/.env.development.local" -f "$root/tools/cloudflared/compose.yaml" up -d
+              else
+                docker-compose -f "$root/packages/docker/compose.yaml" up -d
               fi
               if ! { [ -f "$root/.direnv/d1-watch.pid" ] && kill -0 "$(cat "$root/.direnv/d1-watch.pid")" 2>/dev/null; }; then
                 (cd / && setsid nohup ${d1Watch}/bin/d1-watch "$root" >/dev/null 2>&1 & echo $! >"$root/.direnv/d1-watch.pid")

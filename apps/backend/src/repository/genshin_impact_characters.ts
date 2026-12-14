@@ -17,6 +17,13 @@ type GenshinImpactFilter = z.infer<typeof characterFilterSchema> & {
 export class GenshinImpactCharacterRepository extends CharacterRepository<GenshinImpactFilter> {
   readonly game = "genshin-impact";
 
+  override readonly imageHosts = [
+    "act-upload.hoyoverse.com",
+    "act-webstatic.hoyoverse.com",
+    "bbs.hoyolab.com",
+    "upload-static.hoyoverse.com",
+  ];
+
   readonly filterSchema = characterFilterSchema.extend({
     element: genshinElementSchema.optional(),
     weapon_type: genshinWeaponTypeSchema.optional(),

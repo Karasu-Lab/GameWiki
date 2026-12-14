@@ -7,8 +7,12 @@ export interface SourceTranslation {
   name: string;
 }
 
+export interface SourceCharacter extends Omit<NewCharacter, "attributeId"> {
+  attribute: string | null;
+}
+
 export interface SourceCharacters {
-  characters: NewCharacter[];
+  characters: SourceCharacter[];
   translations: SourceTranslation[];
 }
 

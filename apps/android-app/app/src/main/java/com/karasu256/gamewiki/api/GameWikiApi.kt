@@ -2,6 +2,7 @@ package com.karasu256.gamewiki.api
 
 import com.karasu256.gamewiki.BuildConfig
 import com.karasu256.gamewiki.data.ApiResponse
+import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
 import com.karasu256.gamewiki.data.GenshinImpactFilter
 import com.karasu256.gamewiki.data.ImportCharactersRequest
@@ -62,6 +63,11 @@ class GameWikiApi(
                 filter.affiliation?.let { put("affiliation", it.value) }
             },
         )
+
+    suspend fun getAttributes(game: String): List<Attribute> =
+        client.get("attributes") {
+            parameter("game", game)
+        }.unwrap()
 
     suspend fun importCharacters(request: ImportCharactersRequest): ImportCharactersResult =
         client.post("characters") {

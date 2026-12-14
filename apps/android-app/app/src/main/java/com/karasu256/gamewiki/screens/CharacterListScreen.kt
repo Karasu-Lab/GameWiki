@@ -2,39 +2,27 @@ package com.karasu256.gamewiki.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
-import com.karasu256.gamewiki.data.Character
-import com.karasu256.gamewiki.images.ImageRepository
+import com.karasu256.gamewiki.components.ui.CharacterIcon
+import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
 import kotlinx.coroutines.flow.distinctUntilChanged
 
+@Destination<RootGraph>(start = true)
 @Composable
 fun CharacterListScreen(
     modifier: Modifier = Modifier,
@@ -49,8 +37,6 @@ fun CharacterListScreen(
         onLoadMore = viewModel::loadNextPage,
     )
 
-    val cornerRadius = with(LocalDensity.current) { 30.toDp() }
-
     Box(modifier = modifier.fillMaxSize()) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 56.dp),
@@ -61,7 +47,10 @@ fun CharacterListScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             items(state.characters, key = { it.id }) { character ->
-                CharacterCell(character = character, cornerRadius = cornerRadius)
+                CharacterIcon(
+                    character = character,
+                    attribute = state.attributes[character.attributeId],
+                )
             }
         }
     }
@@ -81,21 +70,4 @@ private fun LoadMoreEffect(
             .distinctUntilChanged()
             .collect { nearEnd -> if (nearEnd) onLoadMore() }
     }
-}
-
-@Composable
-private fun CharacterCell(
-    character: Character,
-    cornerRadius: androidx.compose.ui.unit.Dp,
-) {
-    AsyncImage(
-        model = character.iconUrl,
-        imageLoader = ImageRepository.loader(LocalContext.current),
-        contentDescription = character.name,
-        contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .fillMaxWidth()
-            .aspectRatio(1f)
-            .clip(RoundedCornerShape(cornerRadius)),
-    )
 }

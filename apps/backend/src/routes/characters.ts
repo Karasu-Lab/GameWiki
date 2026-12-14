@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { CharacterSource } from "../data/games/source";
 import { language, languageQuerySchema, localeSchema } from "../language";
 import { pagination, paginationQuerySchema } from "../pagination";
+import type { AttributeRepository } from "../repository/attributes";
 import type { CharacterTranslationRepository } from "../repository/character_translations";
 import type { CharacterRepository } from "../repository/characters";
 
@@ -10,6 +11,7 @@ export const characters = (
   repositories: CharacterRepository[],
   translationRepository: CharacterTranslationRepository,
   sources: CharacterSource[],
+  attributeRepository: AttributeRepository,
 ) => {
   const game = z
     .string()
@@ -26,7 +28,9 @@ export const characters = (
     .get(
       "/",
       async ({ query, pagination, paginated, language }) => {
-        const repository = repositories.find(({ game }) => game === query.game)!;
+        const repository = repositories.find(
+          ({ game }) => game === query.game,
+        )!;
         const { items, total } = await repository.search(
           query,
           language,
@@ -48,7 +52,15 @@ export const characters = (
         const repository = repositories.find(({ game }) => game === body.game)!;
         const source = sources.find(({ game }) => game === body.game)!;
         const parsed = source.parseSnapshots(body.snapshots, body.details);
-        await repository.insertMany(parsed.characters);
+        const attributeIds = await attributeRepository.idsByKey(body.game);
+        await repository.insertMany(
+          parsed.characters.map(({ attribute, ...character }) => ({
+            ...character,
+            attributeId: attribute
+              ? (attributeIds.get(attribute) ?? null)
+              : null,
+          })),
+        );
         const ids = await repository.idsByExternalId();
         await translationRepository.insertMany(
           parsed.translations.map(({ externalId, ...translation }) => ({

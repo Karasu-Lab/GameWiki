@@ -8,7 +8,7 @@ data class Character(
     val id: String,
     val game: String,
     val externalId: String,
-    val element: String? = null,
+    val attributeId: String? = null,
     val weaponType: String? = null,
     val affiliation: String? = null,
     val rarity: Int? = null,

@@ -57,6 +57,13 @@
       "when": 1797233891260,
       "tag": "0007_swap_icon_thumbnail",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797234842064,
+      "tag": "0008_add_attributes",
+      "breakpoints": true
     }
   ]
 }

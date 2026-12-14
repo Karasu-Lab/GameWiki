@@ -44,7 +44,9 @@ fun CharacterIcon(
 ) {
     val density = LocalDensity.current
     val shape = remember(density) { RoundedCornerShape(with(density) { 30.toDp() }) }
-    var loaded by remember(character.iconUrl) { mutableStateOf(false) }
+    var loaded by remember(character.iconUrl) {
+        mutableStateOf(ImageRepository.isLoaded(character.iconUrl))
+    }
     val alpha = animateFloatAsState(if (loaded) 1f else 0f)
     val borderColor = remember(attribute?.color) {
         attribute?.let { Color(android.graphics.Color.parseColor(it.color)) }
@@ -70,7 +72,10 @@ fun CharacterIcon(
             imageLoader = ImageRepository.loader(LocalContext.current),
             contentDescription = character.name,
             contentScale = ContentScale.Crop,
-            onSuccess = { loaded = true },
+            onSuccess = {
+                ImageRepository.markLoaded(character.iconUrl)
+                loaded = true
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)

@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">GameWiki</string>
+    <string name="back">戻る</string>
+    <string name="favorite">お気に入り</string>
+    <string name="download">ダウンロード</string>
+    <string name="cancel">キャンセル</string>
+    <string name="download_confirm_title">データをダウンロード</string>
+    <string name="download_confirm_message">%1$d 件の画像を端末に保存します。</string>
+    <string name="download_nothing">ダウンロードするデータはありません。</string>
+    <string name="downloading">ダウンロード中です</string>
+    <string name="download_percent">%1$d%%</string>
 </resources>

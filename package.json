@@ -4,6 +4,7 @@
   "packageManager": "pnpm@12.14.0",
   "scripts": {
     "dev": "turbo run dev",
+    "d1:build": "docker-compose -f packages/docker/compose.yaml build",
     "format": "prettier --write .",
     "prepare": "simple-git-hooks"
   },

@@ -1,1 +1,60 @@
-export {};
+import { createId } from "@paralleldrive/cuid2";
+import { sql } from "drizzle-orm";
+import {
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+
+export const characters = sqliteTable(
+  "characters",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => createId()),
+    game: text("game").notNull(),
+    externalId: text("external_id").notNull(),
+    element: text("element"),
+    weaponType: text("weapon_type"),
+    affiliation: text("affiliation"),
+    rarity: integer("rarity"),
+    iconUrl: text("icon_url"),
+    thumbnailUrl: text("thumbnail_url"),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`(unixepoch())`),
+  },
+  (table) => [
+    uniqueIndex("characters_game_external_id_idx").on(
+      table.game,
+      table.externalId,
+    ),
+  ],
+);
+
+export const characterTranslations = sqliteTable(
+  "character_translations",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => createId()),
+    characterId: text("character_id")
+      .notNull()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    locale: text("locale").notNull(),
+    name: text("name").notNull(),
+  },
+  (table) => [
+    uniqueIndex("character_translations_character_locale_idx").on(
+      table.characterId,
+      table.locale,
+    ),
+    index("character_translations_name_idx").on(table.name),
+  ],
+);
+
+export type Character = typeof characters.$inferSelect;
+export type NewCharacter = typeof characters.$inferInsert;
+export type NewCharacterTranslation = typeof characterTranslations.$inferInsert;

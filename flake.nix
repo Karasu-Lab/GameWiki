@@ -57,7 +57,7 @@
               export DOCKER_HOST="''${DOCKER_HOST:-unix://''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/docker.sock}"
               if docker info >/dev/null 2>&1; then
                 root="$PWD"
-                docker-compose -f "$root/packages/docker/compose.yaml" up -d --build
+                docker-compose -f "$root/packages/docker/compose.yaml" up -d --no-build
                 mkdir -p "$root/.direnv"
                 if ! { [ -f "$root/.direnv/d1-watch.pid" ] && kill -0 "$(cat "$root/.direnv/d1-watch.pid")" 2>/dev/null; }; then
                   (cd / && setsid nohup ${d1Watch}/bin/d1-watch "$root" >/dev/null 2>&1 & echo $! >"$root/.direnv/d1-watch.pid")

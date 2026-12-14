@@ -1,13 +1,22 @@
 import { Elysia } from "elysia";
-import { execute } from "./database";
+import { GenshinImpactSource } from "./data/games/genshin_impact";
+import { cors } from "./cors";
+import { envelope } from "./envelope";
 import { environment } from "./environment";
+import { CharacterTranslationRepository } from "./repository/character_translations";
+import { GenshinImpactCharacterRepository } from "./repository/genshin_impact_characters";
+import { characters } from "./routes/characters";
 
 const app = new Elysia()
-  .get("/", () => "GameWiki Backend")
-  .get("/health", async () => {
-    const rows = await execute("SELECT 1 AS ok");
-    return { database: rows[0]?.[0] === 1 };
-  })
+  .use(cors("https://wiki.hoyolab.com"))
+  .use(envelope)
+  .use(
+    characters(
+      [new GenshinImpactCharacterRepository()],
+      new CharacterTranslationRepository(),
+      [new GenshinImpactSource()],
+    ),
+  )
   .listen(environment.PORT);
 
 console.log(`Listening on ${app.server?.url}`);

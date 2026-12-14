@@ -2,21 +2,25 @@ import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { environment } from "./environment";
 import * as schema from "./schema";
 
-export async function execute(
-  sql: string,
-  params: unknown[] = [],
-): Promise<unknown[][]> {
+export async function request<T>(body: unknown): Promise<T> {
   const response = await fetch(environment.DATABASE_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ sql, params }),
+    body: JSON.stringify(body),
   });
   if (!response.ok) {
     throw new Error(
       `D1 query failed: ${response.status} ${await response.text()}`,
     );
   }
-  const { rows } = (await response.json()) as { rows: unknown[][] };
+  return (await response.json()) as T;
+}
+
+export async function execute(
+  sql: string,
+  params: unknown[] = [],
+): Promise<unknown[][]> {
+  const { rows } = await request<{ rows: unknown[][] }>({ sql, params });
   return rows;
 }
 

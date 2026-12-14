@@ -142,6 +142,12 @@ fun CharacterDetailScreen(
                 CharacterPanel(
                     character = state.character,
                     attribute = state.attribute,
+                    hpSlot = state.hpSlot,
+                    attackSlot = state.attackSlot,
+                    levelSlot = state.levelSlot,
+                    maxLevel = state.maxLevel,
+                    isMaxLevel = state.isMaxLevel,
+                    onReload = viewModel::toggleLevel,
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }

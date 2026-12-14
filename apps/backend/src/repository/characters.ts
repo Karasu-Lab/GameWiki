@@ -11,6 +11,8 @@ import {
 import { alias } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import type { SourceStatus } from "../data/games/source";
+import type { CharacterStatus } from "../game";
 import { localeSchema, type Language } from "../language";
 import {
   attributes,
@@ -76,6 +78,15 @@ export abstract class CharacterRepository<
 
   override insertMany(rows: NewCharacter[]) {
     return super.insertMany(z.array(characterInsertSchema).parse(rows));
+  }
+
+  async insertStatuses(
+    _rows: SourceStatus[],
+    _ids: Map<string, string>,
+  ): Promise<void> {}
+
+  async findStatus(_characterId: string): Promise<CharacterStatus | null> {
+    return null;
   }
 
   async idsByExternalId() {

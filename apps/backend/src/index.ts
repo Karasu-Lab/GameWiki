@@ -42,7 +42,7 @@ const app = new Elysia()
       images,
     ),
   )
-  .use(games(new GameRepository()))
+  .use(games(new GameRepository(), sources))
   .use(
     attributes(
       sources.map(({ game }) => game),

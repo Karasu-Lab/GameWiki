@@ -1,3 +1,4 @@
+import type { CharacterLevelRange } from "../../game";
 import type { Language } from "../../language";
 import type { NewCharacter } from "../../schema";
 
@@ -16,10 +17,19 @@ export interface SourceCharacters {
   translations: SourceTranslation[];
 }
 
+export interface SourceStatus {
+  externalId: string;
+}
+
 export abstract class CharacterSource {
   abstract readonly game: string;
+  abstract readonly characterLevels: CharacterLevelRange;
   abstract parseSnapshots(
     snapshots: Partial<Record<Language, unknown>>,
     details: Record<string, unknown>,
   ): SourceCharacters;
+
+  parseStatuses(_snapshot: unknown): SourceStatus[] {
+    return [];
+  }
 }

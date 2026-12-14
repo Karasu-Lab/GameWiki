@@ -2,6 +2,9 @@
     <string name="app_name">GameWiki</string>
     <string name="back">戻る</string>
     <string name="favorite">お気に入り</string>
+    <string name="hp">HP</string>
+    <string name="attack">攻撃力</string>
+    <string name="reload">リロード</string>
     <string name="download">ダウンロード</string>
     <string name="cancel">キャンセル</string>
     <string name="download_confirm_title">データをダウンロード</string>

@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import {
   index,
   integer,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -116,6 +117,23 @@ export const images = sqliteTable(
     uniqueIndex("images_character_kind_idx").on(table.characterId, table.kind),
     index("images_hash_idx").on(table.hash),
   ],
+);
+
+export const genshinImpactCharacterStatus = sqliteTable(
+  "genshin_impact_character_status",
+  {
+    characterId: text("character_id")
+      .primaryKey()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    hpAtMinLevel: integer("hp_at_min_level").notNull(),
+    hpAtMaxLevel: integer("hp_at_max_level").notNull(),
+    attackAtMinLevel: integer("attack_at_min_level").notNull(),
+    attackAtMaxLevel: integer("attack_at_max_level").notNull(),
+    defenseAtMinLevel: integer("defense_at_min_level").notNull(),
+    defenseAtMaxLevel: integer("defense_at_max_level").notNull(),
+    ascensionStat: text("ascension_stat").notNull(),
+    ascensionStatAtMaxLevel: real("ascension_stat_at_max_level").notNull(),
+  },
 );
 
 export type ImageKind = (typeof images.kind.enumValues)[number];

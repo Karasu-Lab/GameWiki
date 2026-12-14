@@ -55,7 +55,12 @@ export const characters = (
         if (!character) {
           throw new NotFoundError();
         }
-        return (await images.replace([character]))[0];
+        const [replaced] = await images.replace([character]);
+        const status =
+          (await repositories
+            .find(({ game }) => game === character.game)
+            ?.findStatus(character.id)) ?? null;
+        return { ...replaced, status };
       },
       { params: z.object({ id: z.string() }) },
     )
@@ -81,9 +86,13 @@ export const characters = (
             characterId: ids.get(externalId)!,
           })),
         );
+        const statuses =
+          body.status === undefined ? [] : source.parseStatuses(body.status);
+        await repository.insertStatuses(statuses, ids);
         return {
           characters: parsed.characters.length,
           translations: parsed.translations.length,
+          statuses: statuses.length,
         };
       },
       {
@@ -91,6 +100,7 @@ export const characters = (
           game,
           snapshots: z.partialRecord(localeSchema, z.unknown()),
           details: z.record(z.string(), z.unknown()).default({}),
+          status: z.unknown().optional(),
         }),
       },
     );

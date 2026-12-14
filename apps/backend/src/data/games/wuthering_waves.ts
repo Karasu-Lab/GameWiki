@@ -94,6 +94,12 @@ export const wutheringWavesSnapshotSchema = z.object({
 
 export class WutheringWavesSource extends CharacterSource {
   readonly game = "wuthering-waves";
+  readonly characterLevels = {
+    minCharacterLevel: 1,
+    maxCharacterLevel: 80,
+    defaultMaxCharacterLevel: 80,
+    characterLevelCaps: [80],
+  };
 
   parseSnapshots(
     snapshots: Partial<Record<Language, unknown>>,

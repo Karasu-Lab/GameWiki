@@ -5,12 +5,14 @@ import com.karasu256.gamewiki.BuildConfig
 import com.karasu256.gamewiki.data.ApiResponse
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
+import com.karasu256.gamewiki.data.CharacterUpdate
 import com.karasu256.gamewiki.data.Game
 import com.karasu256.gamewiki.data.GenshinImpactFilter
 import com.karasu256.gamewiki.data.ImportCharactersRequest
 import com.karasu256.gamewiki.data.ImportCharactersResult
 import com.karasu256.gamewiki.data.Locale
 import com.karasu256.gamewiki.data.Paginated
+import com.karasu256.gamewiki.data.Reaction
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
@@ -20,6 +22,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
@@ -51,6 +54,12 @@ class GameWikiApi(
 
     suspend fun getCharacter(id: String): Character = client.get("characters/$id").unwrap()
 
+    suspend fun updateCharacter(id: String, update: CharacterUpdate): Character =
+        client.put("characters/$id") {
+            contentType(ContentType.Application.Json)
+            setBody(update)
+        }.unwrap()
+
     suspend fun getGenshinImpactCharacters(
         filter: GenshinImpactFilter = GenshinImpactFilter(),
         page: Int = 1,
@@ -71,6 +80,11 @@ class GameWikiApi(
         )
 
     suspend fun getGames(): List<Game> = client.get("games").unwrap()
+
+    suspend fun getReactions(game: String, attributeIds: List<String>): List<Reaction> =
+        client.get("games/$game/reactions") {
+            parameter("attributes", attributeIds.joinToString(","))
+        }.unwrap()
 
     suspend fun getAttributes(game: String): List<Attribute> =
         client.get("attributes") {

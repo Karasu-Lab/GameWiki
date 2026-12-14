@@ -26,11 +26,27 @@ class LocalCharacterStore private constructor(
     }
 
     suspend fun write(game: String?, value: StoredCharacters) = withContext(Dispatchers.IO) {
-        val target = fileFor(game)
+        write(fileFor(game), value)
+    }
+
+    suspend fun replace(character: Character) = withContext(Dispatchers.IO) {
+        root.listFiles { file -> file.extension == "json" }.orEmpty().forEach { file ->
+            val stored = runCatching { json.decodeFromString<StoredCharacters>(file.readText()) }
+                .getOrNull()
+                ?.takeIf { value -> value.characters.any { it.id == character.id } }
+                ?: return@forEach
+            write(
+                file,
+                stored.copy(
+                    characters = stored.characters.map { if (it.id == character.id) character else it },
+                ),
+            )
+        }
+    }
+
+    private fun write(target: File, value: StoredCharacters) {
         target.parentFile?.mkdirs()
-        val partial = File(target.parentFile, "${target.name}.part")
-        partial.writeText(json.encodeToString(value))
-        check(partial.renameTo(target)) { "Failed to store characters for $game" }
+        target.writeText(json.encodeToString(value))
     }
 
     private fun fileFor(game: String?): File =

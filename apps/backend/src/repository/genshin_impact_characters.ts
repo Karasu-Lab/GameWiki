@@ -7,8 +7,12 @@ import {
 } from "../data/games/genshin_impact";
 import type { GenshinStatus } from "../data/games/genshin_impact";
 import type { SourceStatus } from "../data/games/source";
-import type { CharacterStatus } from "../game";
-import { characters, genshinImpactCharacterStatus } from "../schema";
+import type { CharacterStatus, CharacterStatusUpdate } from "../game";
+import {
+  characters,
+  genshinImpactCharacterReactions,
+  genshinImpactCharacterStatus,
+} from "../schema";
 import { characterFilterSchema, CharacterRepository } from "./characters";
 
 const statusColumns = [
@@ -74,6 +78,59 @@ export class GenshinImpactCharacterRepository extends CharacterRepository<Genshi
           ),
         });
     }
+  }
+
+  override readonly supportsReactions = true;
+
+  override async findReactions(characterId: string): Promise<string[]> {
+    const rows = await this.db
+      .select({ richTextId: genshinImpactCharacterReactions.richTextId })
+      .from(genshinImpactCharacterReactions)
+      .where(eq(genshinImpactCharacterReactions.characterId, characterId));
+    return rows.map(({ richTextId }) => richTextId);
+  }
+
+  override async updateReactions(
+    characterId: string,
+    richTextIds: readonly string[],
+  ): Promise<void> {
+    await this.db
+      .delete(genshinImpactCharacterReactions)
+      .where(eq(genshinImpactCharacterReactions.characterId, characterId));
+    if (richTextIds.length > 0) {
+      await this.db
+        .insert(genshinImpactCharacterReactions)
+        .values(richTextIds.map((richTextId) => ({ characterId, richTextId })));
+    }
+  }
+
+  override readonly supportsStatus = true;
+
+  override async updateStatus(
+    characterId: string,
+    { hp, attack }: CharacterStatusUpdate,
+  ): Promise<void> {
+    const set = {
+      ...(hp?.atMinLevel === undefined
+        ? {}
+        : { hpAtMinLevel: Math.round(hp.atMinLevel) }),
+      ...(hp?.atMaxLevel === undefined
+        ? {}
+        : { hpAtMaxLevel: Math.round(hp.atMaxLevel) }),
+      ...(attack?.atMinLevel === undefined
+        ? {}
+        : { attackAtMinLevel: Math.round(attack.atMinLevel) }),
+      ...(attack?.atMaxLevel === undefined
+        ? {}
+        : { attackAtMaxLevel: Math.round(attack.atMaxLevel) }),
+    };
+    if (Object.keys(set).length === 0) {
+      return;
+    }
+    await this.db
+      .update(genshinImpactCharacterStatus)
+      .set(set)
+      .where(eq(genshinImpactCharacterStatus.characterId, characterId));
   }
 
   override async findStatus(

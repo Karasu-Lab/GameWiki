@@ -12,6 +12,7 @@ import { AttributeRepository } from "./repository/attributes";
 import { CharacterTranslationRepository } from "./repository/character_translations";
 import { GenshinImpactCharacterRepository } from "./repository/genshin_impact_characters";
 import { GameRepository } from "./repository/games";
+import { GenshinImpactReactionRepository } from "./repository/genshin_impact_reactions";
 import { WutheringWavesCharacterRepository } from "./repository/wuthering_waves_characters";
 import { attributes } from "./routes/attributes";
 import { characters } from "./routes/characters";
@@ -19,6 +20,7 @@ import { games } from "./routes/games";
 
 const attributeRepository = new AttributeRepository();
 const sources = [new GenshinImpactSource(), new WutheringWavesSource()];
+const reactions = [new GenshinImpactReactionRepository()];
 const characterRepositories = [
   new GenshinImpactCharacterRepository(),
   new WutheringWavesCharacterRepository(),
@@ -39,10 +41,11 @@ const app = new Elysia()
       new CharacterTranslationRepository(),
       sources,
       attributeRepository,
+      reactions,
       images,
     ),
   )
-  .use(games(new GameRepository(), sources))
+  .use(games(new GameRepository(), sources, reactions, attributeRepository))
   .use(
     attributes(
       sources.map(({ game }) => game),

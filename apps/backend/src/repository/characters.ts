@@ -12,7 +12,11 @@ import { alias } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import type { SourceStatus } from "../data/games/source";
-import type { CharacterStatus } from "../game";
+import type {
+  CharacterStatus,
+  CharacterStatusUpdate,
+  CharacterUpdate,
+} from "../game";
 import { localeSchema, type Language } from "../language";
 import {
   attributes,
@@ -87,6 +91,74 @@ export abstract class CharacterRepository<
 
   async findStatus(_characterId: string): Promise<CharacterStatus | null> {
     return null;
+  }
+
+  readonly supportsReactions: boolean = false;
+
+  async findReactions(_characterId: string): Promise<string[] | null> {
+    return null;
+  }
+
+  async updateReactions(
+    _characterId: string,
+    _richTextIds: readonly string[],
+  ): Promise<void> {}
+
+  readonly supportsStatus: boolean = false;
+
+  async updateStatus(
+    _characterId: string,
+    _update: CharacterStatusUpdate,
+  ): Promise<void> {}
+
+  async updateSkills({
+    id,
+    skill,
+    upperSkill,
+  }: Pick<CharacterUpdate, "skill" | "upperSkill"> & { id: string }) {
+    const blankToNull = (value: string) => (value.trim() === "" ? null : value);
+    const set = {
+      ...(skill?.name === undefined
+        ? {}
+        : { skillName: blankToNull(skill.name) }),
+      ...(skill?.description === undefined
+        ? {}
+        : { skillDescription: blankToNull(skill.description) }),
+      ...(upperSkill?.name === undefined
+        ? {}
+        : { upperSkillName: blankToNull(upperSkill.name) }),
+      ...(upperSkill?.description === undefined
+        ? {}
+        : { upperSkillDescription: blankToNull(upperSkill.description) }),
+    };
+    if (Object.keys(set).length === 0) {
+      return;
+    }
+    await this.db.update(characters).set(set).where(eq(characters.id, id));
+  }
+
+  async updateThumbnail(
+    characterId: string,
+    thumbnail: NonNullable<CharacterUpdate["thumbnail"]>,
+  ) {
+    const set = {
+      ...(thumbnail.offsetX === undefined
+        ? {}
+        : { thumbnailOffsetX: thumbnail.offsetX }),
+      ...(thumbnail.offsetY === undefined
+        ? {}
+        : { thumbnailOffsetY: thumbnail.offsetY }),
+      ...(thumbnail.scale === undefined
+        ? {}
+        : { thumbnailScale: thumbnail.scale }),
+    };
+    if (Object.keys(set).length === 0) {
+      return;
+    }
+    await this.db
+      .update(characters)
+      .set(set)
+      .where(eq(characters.id, characterId));
   }
 
   async idsByExternalId() {

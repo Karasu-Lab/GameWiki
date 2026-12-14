@@ -96,33 +96,13 @@ fun CharacterIcon(
                 ),
         )
         if (attribute != null) {
-            AttributeBadge(
+            AttributeIcon(
                 attribute = attribute,
-                modifier = Modifier.align(Alignment.TopStart),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .fillMaxWidth(0.3f)
+                    .aspectRatio(1f),
             )
         }
-    }
-}
-
-@Composable
-private fun AttributeBadge(
-    attribute: Attribute,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val icon by produceState<CoilImage?>(null, attribute) {
-        value = runCatching { AttributeIconRepository.getIcon(context, attribute) }.getOrNull()
-    }
-    icon?.let {
-        Image(
-            painter = it.asPainter(context),
-            contentDescription = null,
-            modifier = modifier
-                .fillMaxWidth(0.3f)
-                .aspectRatio(1f)
-                .background(Color.White, CircleShape)
-                .clip(CircleShape)
-                .padding(2.dp),
-        )
     }
 }

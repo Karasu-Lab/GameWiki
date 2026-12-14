@@ -2,17 +2,26 @@ import { Elysia, NotFoundError } from "elysia";
 import { z } from "zod";
 import type { CharacterSource } from "../data/games/source";
 import type { ImagePipeline } from "../images";
-import { language, languageQuerySchema, localeSchema } from "../language";
+import { characterUpdateSchema } from "../game";
+import { isRichTextInvalid, parseRichText } from "../rich_text";
+import {
+  language,
+  languageQuerySchema,
+  localeSchema,
+  type Language,
+} from "../language";
 import { pagination, paginationQuerySchema } from "../pagination";
 import type { AttributeRepository } from "../repository/attributes";
 import type { CharacterTranslationRepository } from "../repository/character_translations";
 import type { CharacterRepository } from "../repository/characters";
+import type { ReactionRepository } from "../repository/reactions";
 
 export const characters = (
   repositories: CharacterRepository[],
   translationRepository: CharacterTranslationRepository,
   sources: CharacterSource[],
   attributeRepository: AttributeRepository,
+  reactions: readonly ReactionRepository[],
   images: ImagePipeline,
 ) => {
   const game = z
@@ -22,6 +31,19 @@ export const characters = (
         repositories.some((repository) => repository.game === game) &&
         sources.some((source) => source.game === game),
     );
+
+  const detail = async (id: string, language: Language) => {
+    const character = await repositories[0]!.findById(id, language);
+    if (!character) {
+      throw new NotFoundError();
+    }
+    const [replaced] = await images.replace([character]);
+    const repository = repositories.find(({ game }) => game === character.game);
+    const status = (await repository?.findStatus(character.id)) ?? null;
+    const enabledReactions =
+      (await repository?.findReactions(character.id)) ?? null;
+    return { ...replaced, status, reactions: enabledReactions };
+  };
 
   return new Elysia({ prefix: "/api/v1/characters" })
     .use(pagination)
@@ -48,21 +70,87 @@ export const characters = (
         paginate: true,
       },
     )
-    .get(
+    .get("/:id", ({ params, language }) => detail(params.id, language), {
+      params: z.object({ id: z.string() }),
+    })
+    .put(
       "/:id",
-      async ({ params, language }) => {
+      async ({ params, body, language, status }) => {
         const character = await repositories[0]!.findById(params.id, language);
         if (!character) {
           throw new NotFoundError();
         }
-        const [replaced] = await images.replace([character]);
-        const status =
-          (await repositories
-            .find(({ game }) => game === character.game)
-            ?.findStatus(character.id)) ?? null;
-        return { ...replaced, status };
+        const repository = repositories.find(
+          ({ game }) => game === character.game,
+        )!;
+        if (body.status && !repository.supportsStatus) {
+          return status(422, {
+            ok: false,
+            error: `status is not supported for ${character.game}`,
+          });
+        }
+        const richTexts = [
+          body.skill?.name,
+          body.skill?.description,
+          body.upperSkill?.name,
+          body.upperSkill?.description,
+        ].flatMap((text) => (text === undefined ? [] : [parseRichText(text)]));
+        const keysById = new Map(
+          (await attributeRepository.findByGame(character.game)).map(
+            ({ id, key }) => [id, key],
+          ),
+        );
+        const reaction = reactions.find(({ game }) => game === character.game);
+        if (
+          body.reactions &&
+          (!repository.supportsReactions ||
+            body.reactions.some((id) => !reaction?.richTextIds.includes(id)))
+        ) {
+          return status(422, { ok: false, error: "invalid reactions" });
+        }
+        const enabledReactions = repository.supportsReactions
+          ? new Set(
+              body.reactions ?? (await repository.findReactions(character.id)),
+            )
+          : undefined;
+        const context = {
+          game: character.game,
+          attributeKeys: keysById,
+          reactions: reaction,
+          enabledReactions,
+        };
+        if (
+          richTexts.some((segments) => isRichTextInvalid(segments, context))
+        ) {
+          return status(422, { ok: false, error: "invalid rich text" });
+        }
+        if (body.name !== undefined) {
+          await translationRepository.upsertName(
+            character.id,
+            language,
+            body.name,
+          );
+        }
+        await repository.updateSkills({
+          id: character.id,
+          skill: body.skill,
+          upperSkill: body.upperSkill,
+        });
+        if (body.reactions) {
+          await repository.updateReactions(character.id, body.reactions);
+        }
+        if (body.thumbnail) {
+          await repository.updateThumbnail(character.id, body.thumbnail);
+        }
+        if (body.status) {
+          await repository.updateStatus(character.id, body.status);
+        }
+        return detail(character.id, language);
       },
-      { params: z.object({ id: z.string() }) },
+      {
+        params: z.object({ id: z.string() }),
+        body: characterUpdateSchema,
+      },
     )
     .post(
       "/",

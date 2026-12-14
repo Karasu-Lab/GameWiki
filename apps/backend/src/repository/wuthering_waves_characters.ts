@@ -17,6 +17,8 @@ type WutheringWavesFilter = z.infer<typeof characterFilterSchema> & {
 export class WutheringWavesCharacterRepository extends CharacterRepository<WutheringWavesFilter> {
   readonly game = "wuthering-waves";
 
+  override readonly imageHosts = ["cdn.wikiwiki.jp"];
+
   readonly filterSchema = characterFilterSchema.extend({
     attribute: wutheringWavesAttributeSchema.optional(),
     weapon_type: wutheringWavesWeaponTypeSchema.optional(),

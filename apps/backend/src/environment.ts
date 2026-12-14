@@ -9,6 +9,8 @@ config({
 
 const environmentSchema = z.object({
   DATABASE_URL: z.url(),
+  CDN_URL: z.url(),
+  CDN_HOST: z.string().min(1),
   PORT: z.coerce.number().int().positive().default(3000),
   STUDIO_PORT: z.coerce.number().int().positive().default(4983),
 });

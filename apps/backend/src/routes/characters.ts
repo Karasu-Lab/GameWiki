@@ -1,6 +1,7 @@
 import { Elysia, NotFoundError } from "elysia";
 import { z } from "zod";
 import type { CharacterSource } from "../data/games/source";
+import type { ImagePipeline } from "../images";
 import { language, languageQuerySchema, localeSchema } from "../language";
 import { pagination, paginationQuerySchema } from "../pagination";
 import type { AttributeRepository } from "../repository/attributes";
@@ -12,6 +13,7 @@ export const characters = (
   translationRepository: CharacterTranslationRepository,
   sources: CharacterSource[],
   attributeRepository: AttributeRepository,
+  images: ImagePipeline,
 ) => {
   const game = z
     .string()
@@ -36,7 +38,7 @@ export const characters = (
           pagination,
           query.game === undefined,
         );
-        return paginated(items, total, pagination);
+        return paginated(await images.replace(items), total, pagination);
       },
       {
         query: paginationQuerySchema
@@ -53,7 +55,7 @@ export const characters = (
         if (!character) {
           throw new NotFoundError();
         }
-        return character;
+        return (await images.replace([character]))[0];
       },
       { params: z.object({ id: z.string() }) },
     )

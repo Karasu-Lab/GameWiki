@@ -40,6 +40,8 @@ export abstract class CharacterRepository<
   abstract readonly game: string;
   abstract readonly filterSchema: z.ZodType<TFilter>;
 
+  readonly imageHosts: readonly string[] = [];
+
   protected conditions(_filter: TFilter): (SQL | undefined)[] {
     return [];
   }

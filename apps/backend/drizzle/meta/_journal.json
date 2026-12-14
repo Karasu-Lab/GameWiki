@@ -85,6 +85,13 @@
       "when": 1797236400000,
       "tag": "0011_add_attribute_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797237000000,
+      "tag": "0012_add_images",
+      "breakpoints": true
     }
   ]
 }

@@ -9,10 +9,19 @@ import coil3.memory.MemoryCache
 import coil3.request.Options
 import okio.Path.Companion.toOkioPath
 import java.net.URI
+import java.util.concurrent.ConcurrentHashMap
 
 object ImageRepository {
     @Volatile
     private var loader: ImageLoader? = null
+
+    private val loadedUrls = ConcurrentHashMap.newKeySet<String>()
+
+    fun isLoaded(url: String?): Boolean = url != null && url in loadedUrls
+
+    fun markLoaded(url: String?) {
+        if (url != null) loadedUrls.add(url)
+    }
 
     fun loader(context: Context): ImageLoader =
         loader ?: synchronized(this) {

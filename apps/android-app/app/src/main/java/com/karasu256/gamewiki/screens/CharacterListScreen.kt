@@ -23,17 +23,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.karasu256.gamewiki.components.ui.CharacterIcon
+import com.karasu256.gamewiki.navigation.DetailController
 import com.karasu256.gamewiki.navigation.ScreenWrapper
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.CharacterDetailScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Destination<RootGraph>(start = true, wrappers = [ScreenWrapper::class])
 @Composable
 fun CharacterListScreen(
-    navigator: DestinationsNavigator,
+    detailController: DetailController,
     modifier: Modifier = Modifier,
     viewModel: CharacterListViewModel = viewModel(),
 ) {
@@ -78,14 +77,7 @@ fun CharacterListScreen(
                     CharacterIcon(
                         character = character,
                         attribute = attribute,
-                        onLongClick = {
-                            navigator.navigate(
-                                CharacterDetailScreenDestination(
-                                    character = character,
-                                    attribute = attribute,
-                                ),
-                            )
-                        },
+                        onLongClick = { detailController.open(character, attribute) },
                     )
                 }
             }

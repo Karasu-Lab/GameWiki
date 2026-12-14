@@ -1,6 +1,13 @@
 package com.karasu256.gamewiki.data
 
+import androidx.compose.ui.graphics.Color
 import kotlinx.serialization.Serializable
+
+@Serializable
+data class Rarity(
+    val rarity: Int,
+    val color: String,
+)
 
 @Serializable
 data class Game(
@@ -10,4 +17,9 @@ data class Game(
     val maxCharacterLevel: Int,
     val defaultMaxCharacterLevel: Int,
     val characterLevelCaps: List<Int>,
-)
+    val rarities: List<Rarity>,
+) {
+    fun rarityColor(rarity: Int?): Color? =
+        rarities.firstOrNull { it.rarity == rarity }
+            ?.let { Color(android.graphics.Color.parseColor(it.color)) }
+}

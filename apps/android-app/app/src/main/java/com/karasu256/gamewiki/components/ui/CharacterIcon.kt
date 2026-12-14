@@ -40,6 +40,7 @@ fun CharacterIcon(
     character: Character,
     modifier: Modifier = Modifier,
     attribute: Attribute? = null,
+    backgroundColor: Color? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current
@@ -79,6 +80,13 @@ fun CharacterIcon(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
+                .then(
+                    if (backgroundColor == null) {
+                        Modifier
+                    } else {
+                        Modifier.background(backgroundColor)
+                    },
+                )
                 .then(
                     if (borderColor == null) {
                         Modifier

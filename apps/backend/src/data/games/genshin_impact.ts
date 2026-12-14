@@ -144,6 +144,10 @@ export class GenshinImpactSource extends CharacterSource {
     defaultMaxCharacterLevel: 90,
     characterLevelCaps: [90, 95, 100],
   };
+  readonly rarities = [
+    { rarity: 4, color: "#B711BD" },
+    { rarity: 5, color: "#e8d60e" },
+  ];
   protected readonly baseLocale: Language = "en-us";
 
   private avatarOf(detail: unknown) {

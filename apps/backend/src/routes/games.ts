@@ -12,7 +12,9 @@ export const games = (
     z.array(gameSchema).parse(
       (await repository.findAll()).flatMap((row) => {
         const source = sources.find(({ game }) => game === row.id);
-        return source ? [{ ...row, ...source.characterLevels }] : [];
+        return source
+          ? [{ ...row, ...source.characterLevels, rarities: source.rarities }]
+          : [];
       }),
     ),
   );

@@ -28,7 +28,7 @@ class GameWikiApi(
     private val client: HttpClient = createHttpClient(),
 ) {
     suspend fun getCharacters(
-        game: String = "genshin-impact",
+        game: String? = null,
         page: Int = 1,
         pageSize: Int = 20,
         lang: Locale? = null,
@@ -36,7 +36,7 @@ class GameWikiApi(
         filters: Map<String, String> = emptyMap(),
     ): Paginated<Character> =
         client.get("characters") {
-            parameter("game", game)
+            game?.let { parameter("game", it) }
             parameter("page", page)
             parameter("page_size", pageSize)
             lang?.let { parameter("lang", it.tag) }

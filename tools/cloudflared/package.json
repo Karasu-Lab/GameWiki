@@ -1,0 +1,7 @@
+{
+  "name": "@karasu-lab/gamewiki-tools-cloudflared",
+  "private": true,
+  "scripts": {
+    "dev": "docker-compose --env-file ../../.env.development.local up"
+  }
+}

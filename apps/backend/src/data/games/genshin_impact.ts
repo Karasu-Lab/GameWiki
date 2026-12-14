@@ -151,8 +151,8 @@ export class GenshinImpactSource extends CharacterSource {
         "character_region",
       ),
       rarity: rarity ? Number(rarity[0]) : null,
-      iconUrl: detail === undefined ? null : this.avatarOf(detail),
-      thumbnailUrl: entry.icon_url || null,
+      iconUrl: entry.icon_url || null,
+      thumbnailUrl: detail === undefined ? null : this.avatarOf(detail),
     };
   }
 

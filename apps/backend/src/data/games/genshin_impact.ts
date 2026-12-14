@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { localeSchema, type Language } from "../../language";
-import type { NewCharacter } from "../../schema";
-import { CharacterSource, type SourceCharacters } from "./source";
+import {
+  CharacterSource,
+  type SourceCharacter,
+  type SourceCharacters,
+} from "./source";
 
 export const genshinElementSchema = z.enum([
   "pyro",
@@ -134,12 +137,16 @@ export class GenshinImpactSource extends CharacterSource {
     return value === null ? null : schema.parse(value.toLowerCase());
   }
 
-  toCharacter(entry: GenshinEntry, detail: unknown): NewCharacter {
+  toCharacter(entry: GenshinEntry, detail: unknown): SourceCharacter {
     const rarity = this.firstValue(entry, "character_rarity")?.match(/^\d+/);
     return {
       game: this.game,
       externalId: entry.entry_page_id,
-      element: this.enumValue(genshinElementSchema, entry, "character_vision"),
+      attribute: this.enumValue(
+        genshinElementSchema,
+        entry,
+        "character_vision",
+      ),
       weaponType: this.enumValue(
         genshinWeaponTypeSchema,
         entry,

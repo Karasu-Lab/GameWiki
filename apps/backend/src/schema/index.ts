@@ -8,6 +8,20 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+export const attributes = sqliteTable(
+  "attributes",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => createId()),
+    game: text("game").notNull(),
+    key: text("key").notNull(),
+    color: text("color").notNull(),
+    iconUrl: text("icon_url"),
+  },
+  (table) => [uniqueIndex("attributes_game_key_idx").on(table.game, table.key)],
+);
+
 export const characters = sqliteTable(
   "characters",
   {
@@ -16,7 +30,7 @@ export const characters = sqliteTable(
       .$defaultFn(() => createId()),
     game: text("game").notNull(),
     externalId: text("external_id").notNull(),
-    element: text("element"),
+    attributeId: text("attribute_id").references(() => attributes.id),
     weaponType: text("weapon_type"),
     affiliation: text("affiliation"),
     rarity: integer("rarity"),
@@ -55,6 +69,7 @@ export const characterTranslations = sqliteTable(
   ],
 );
 
+export type Attribute = typeof attributes.$inferSelect;
 export type Character = typeof characters.$inferSelect;
 export type NewCharacter = typeof characters.$inferInsert;
 export type NewCharacterTranslation = typeof characterTranslations.$inferInsert;

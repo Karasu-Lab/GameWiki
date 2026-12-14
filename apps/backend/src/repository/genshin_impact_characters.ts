@@ -1,11 +1,11 @@
-import { eq, type SQL } from "drizzle-orm";
+import { and, eq, inArray, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import {
   genshinAffiliationSchema,
   genshinElementSchema,
   genshinWeaponTypeSchema,
 } from "../data/games/genshin_impact";
-import { characters } from "../schema";
+import { attributes, characters } from "../schema";
 import { characterFilterSchema, CharacterRepository } from "./characters";
 
 type GenshinImpactFilter = z.infer<typeof characterFilterSchema> & {
@@ -29,7 +29,20 @@ export class GenshinImpactCharacterRepository extends CharacterRepository<Genshi
     affiliation,
   }: GenshinImpactFilter): (SQL | undefined)[] {
     return [
-      element ? eq(characters.element, element) : undefined,
+      element
+        ? inArray(
+            characters.attributeId,
+            this.db
+              .select({ id: attributes.id })
+              .from(attributes)
+              .where(
+                and(
+                  eq(attributes.game, this.game),
+                  eq(attributes.key, element),
+                ),
+              ),
+          )
+        : undefined,
       weapon_type ? eq(characters.weaponType, weapon_type) : undefined,
       affiliation ? eq(characters.affiliation, affiliation) : undefined,
     ];

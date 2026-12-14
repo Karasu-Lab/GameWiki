@@ -29,7 +29,7 @@ data class CharacterDetailUiState(
     val rarityColor: Color? = null,
     val levelSlot: SlotNumberController? = null,
 ) {
-    val isMaxLevel: Boolean get() = level >= defaultMaxLevel
+    val isMaxLevel: Boolean get() = defaultMaxLevel > minLevel && level >= defaultMaxLevel
     val isMinLevel: Boolean get() = level <= minLevel
 }
 
@@ -73,9 +73,10 @@ class CharacterDetailViewModel(
     }
 
     fun toggleLevel() {
+        val levelSlot = _uiState.value.levelSlot ?: return
         val toMax = _uiState.value.isMinLevel
         _uiState.update { it.copy(level = if (toMax) it.defaultMaxLevel else it.minLevel) }
-        _uiState.value.levelSlot?.let { if (toMax) it.toAfter() else it.toBefore() }
+        if (toMax) levelSlot.toAfter() else levelSlot.toBefore()
     }
 
     fun toggleFavorite() = favoriteRepository.toggle(_uiState.value.character.id)

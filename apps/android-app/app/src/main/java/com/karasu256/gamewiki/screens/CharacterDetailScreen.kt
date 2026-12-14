@@ -27,11 +27,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,14 +60,26 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
+private fun rememberScreenViewModelStoreOwner(): ViewModelStoreOwner {
+    val owner = remember {
+        object : ViewModelStoreOwner {
+            override val viewModelStore = ViewModelStore()
+        }
+    }
+    DisposableEffect(owner) { onDispose { owner.viewModelStore.clear() } }
+    return owner
+}
+
+@Composable
 fun CharacterDetailScreen(
     character: Character,
     attribute: Attribute?,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     context: Context = LocalContext.current,
+    viewModelStoreOwner: ViewModelStoreOwner = rememberScreenViewModelStoreOwner(),
     viewModel: CharacterDetailViewModel = viewModel(
-        key = character.id,
+        viewModelStoreOwner = viewModelStoreOwner,
         factory = viewModelFactory {
             initializer {
                 CharacterDetailViewModel(
@@ -75,7 +90,10 @@ fun CharacterDetailScreen(
             }
         },
     ),
-    statusViewModel: CharacterStatusViewModel = viewModel(key = "status-${character.id}"),
+    statusViewModel: CharacterStatusViewModel = viewModel(
+        viewModelStoreOwner = viewModelStoreOwner,
+        factory = viewModelFactory { initializer { CharacterStatusViewModel() } },
+    ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val statusState by statusViewModel.uiState.collectAsStateWithLifecycle()

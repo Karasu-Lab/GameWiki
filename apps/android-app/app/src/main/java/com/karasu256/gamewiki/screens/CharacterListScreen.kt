@@ -74,14 +74,15 @@ fun CharacterListScreen(
                 modifier = Modifier.weight(1f),
             ) {
                 items(state.characters, key = { it.id }) { character ->
+                    val attribute = state.attributes[character.attributeId]
                     CharacterIcon(
                         character = character,
-                        attribute = state.attributes[character.attributeId],
+                        attribute = attribute,
                         onLongClick = {
                             navigator.navigate(
                                 CharacterDetailScreenDestination(
                                     character = character,
-                                    attribute = state.attributes[character.attributeId],
+                                    attribute = attribute,
                                 ),
                             )
                         },

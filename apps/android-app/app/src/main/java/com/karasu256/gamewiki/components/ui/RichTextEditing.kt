@@ -18,6 +18,31 @@ internal fun insertToken(current: TextFieldValue, token: String): TextFieldValue
     )
 }
 
+private fun Char.isDelimiter(): Boolean = isWhitespace() || when (Character.getType(this).toByte()) {
+    Character.CONNECTOR_PUNCTUATION,
+    Character.DASH_PUNCTUATION,
+    Character.START_PUNCTUATION,
+    Character.END_PUNCTUATION,
+    Character.INITIAL_QUOTE_PUNCTUATION,
+    Character.FINAL_QUOTE_PUNCTUATION,
+    Character.OTHER_PUNCTUATION,
+    -> true
+    else -> false
+}
+
+internal fun selectionRangeAt(text: String, tokens: List<RichToken>, index: Int): TextRange? {
+    tokens.firstOrNull { index >= it.start && index < it.end }
+        ?.let { return TextRange(it.start, it.end) }
+    if (index !in text.indices) return null
+    if (text[index].isDelimiter()) return TextRange(index, index + 1)
+
+    var start = index
+    while (start > 0 && !text[start - 1].isDelimiter() && tokens.none { it.end == start }) start--
+    var end = index + 1
+    while (end < text.length && !text[end].isDelimiter() && tokens.none { it.start == end }) end++
+    return TextRange(start, end)
+}
+
 internal fun repairBrokenTokens(old: TextFieldValue, new: TextFieldValue): TextFieldValue {
     val oldText = old.text
     val newText = new.text

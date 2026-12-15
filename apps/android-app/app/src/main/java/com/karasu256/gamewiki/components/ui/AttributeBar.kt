@@ -59,6 +59,9 @@ fun AttributeBar(
     attributes: List<Attribute>,
     inserter: AttributeInserter,
     damageTypes: List<String>,
+    stats: List<String>,
+    characterName: String,
+    gaugeLabel: String,
     supportsReactions: Boolean,
     resolveReactions: suspend (List<String>) -> List<String>,
     modifier: Modifier = Modifier,
@@ -76,7 +79,7 @@ fun AttributeBar(
     }
     val reactionCandidates = suspend {
         val attributeIds = inserter.adjacentAttributeIds()
-        if (attributeIds.size == 2) {
+        if (attributeIds.size >= 2) {
             resolveReactions(attributeIds)
                 .mapNotNull { id -> DamageType.entries.firstOrNull { it.richTextId == id } }
         } else {
@@ -131,7 +134,7 @@ fun AttributeBar(
                                         if (candidates.isNotEmpty()) {
                                             insertDamage(candidates.first())
                                         } else if (
-                                            inserter.adjacentAttributeIds().size < 2 &&
+                                            inserter.adjacentAttributeIds().size < 3 &&
                                             inserter.endsWithAttribute()
                                         ) {
                                             inserter.insert(RichTextFormat.combineToken())
@@ -248,6 +251,10 @@ fun AttributeBar(
                             )
                         }
                     }
+                }
+                SubjectBar(characterName = characterName, gaugeLabel = gaugeLabel, inserter = inserter)
+                if (stats.isNotEmpty()) {
+                    StatBar(stats = stats, inserter = inserter)
                 }
             }
         }

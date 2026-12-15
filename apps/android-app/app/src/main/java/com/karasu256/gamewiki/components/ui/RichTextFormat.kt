@@ -43,6 +43,12 @@ data class RichToken(
 
     val damageType: DamageType? get() = DamageType.entries.firstOrNull { it.richTextId == richTextId }
 
+    val isGauge: Boolean get() = richTextId == "gauge" && value == "special"
+
+    val isCharacterName: Boolean get() = richTextId == "character" && value == "name"
+
+    val statType: StatType? get() = StatType.of(value.takeIf { richTextId == "stat" })
+
     val damagePercent: String? get() = value.substringBefore(',').ifEmpty { null }
 
     val damageExtra: String? get() = value.substringAfter(',', "").ifEmpty { null }
@@ -56,6 +62,12 @@ object RichTextFormat {
     fun attributeToken(attributeId: String) = "<:attribute-:$attributeId>"
 
     fun combineToken() = "<:combine-:plus>"
+
+    fun statToken(type: StatType) = "<:stat-:${type.id}>"
+
+    fun gaugeToken() = "<:gauge-:special>"
+
+    fun characterNameToken() = "<:character-:name>"
 
     fun percentToken(type: PercentType, value: String) = "<:${type.richTextId}-:$value>"
 
@@ -73,6 +85,9 @@ object RichTextFormat {
         token.richTextId == "combine" -> token.isCombine
         token.percentType != null -> token.value.toDoubleOrNull() != null
         token.damageType != null -> damageValue.matches(token.value)
+        token.richTextId == "stat" -> token.statType != null
+        token.richTextId == "gauge" -> token.isGauge
+        token.richTextId == "character" -> token.isCharacterName
         else -> false
     }
 
@@ -80,7 +95,7 @@ object RichTextFormat {
         val ids = mutableListOf<String>()
         var end = textBeforeCursor.length
         for (token in tokens(textBeforeCursor).asReversed()) {
-            if (ids.size == 2 || token.end != end) break
+            if (ids.size == 3 || token.end != end) break
             if (token.attributeId != null) {
                 ids += token.value
             } else if (!token.isCombine) {

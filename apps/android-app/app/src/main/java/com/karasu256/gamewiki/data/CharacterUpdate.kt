@@ -36,15 +36,24 @@ data class SkillUpdate(
 }
 
 @Serializable
+data class SpecialGaugeUpdate(
+    val name: String? = null,
+    val description: String? = null,
+) {
+    val isEmpty: Boolean get() = name == null && description == null
+}
+
+@Serializable
 data class CharacterUpdate(
     val name: String? = null,
     val skill: SkillUpdate? = null,
     val upperSkill: SkillUpdate? = null,
+    val specialGauge: SpecialGaugeUpdate? = null,
     val reactions: List<String>? = null,
     val thumbnail: ThumbnailUpdate? = null,
     val status: StatusUpdate? = null,
 ) {
     val isEmpty: Boolean
-        get() = name == null && skill == null && upperSkill == null &&
+        get() = name == null && skill == null && upperSkill == null && specialGauge == null &&
             reactions == null && thumbnail == null && status == null
 }

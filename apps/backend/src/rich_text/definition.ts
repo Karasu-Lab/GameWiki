@@ -1,10 +1,12 @@
 import type { z } from "zod";
 import type { ReactionRepository } from "../repository/reactions";
+import type { StatRepository } from "../repository/stats";
 
 export interface RichTextContext {
   game: string;
   attributeKeys: ReadonlyMap<string, string>;
   reactions: ReactionRepository | undefined;
+  stats: StatRepository | undefined;
   enabledReactions: ReadonlySet<string> | undefined;
 }
 

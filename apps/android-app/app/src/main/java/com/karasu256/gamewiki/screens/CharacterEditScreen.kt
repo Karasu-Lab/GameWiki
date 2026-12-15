@@ -21,12 +21,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.karasu256.gamewiki.R
 import com.karasu256.gamewiki.components.ui.AttributeBar
 import com.karasu256.gamewiki.components.ui.AttributeInserter
 import com.karasu256.gamewiki.components.ui.BottomSheet
@@ -37,9 +39,11 @@ import com.karasu256.gamewiki.components.ui.EditableText
 import com.karasu256.gamewiki.components.ui.EditableValue
 import com.karasu256.gamewiki.components.ui.LocalAttributeInserter
 import com.karasu256.gamewiki.components.ui.LocalHitAreaTap
+import com.karasu256.gamewiki.components.ui.LocalReactionResolver
 import com.karasu256.gamewiki.components.ui.PanelEdit
 import com.karasu256.gamewiki.components.ui.ReactionToggles
 import com.karasu256.gamewiki.components.ui.SkillEdit
+import com.karasu256.gamewiki.components.ui.SpecialGaugeEdit
 import com.karasu256.gamewiki.data.CharacterDraft
 import com.karasu256.gamewiki.images.ImageRepository
 import com.karasu256.gamewiki.navigation.rememberFadeOverlay
@@ -68,6 +72,7 @@ fun CharacterEditScreen(
     CompositionLocalProvider(
         LocalHitAreaTap provides { focusManager.clearFocus() },
         LocalAttributeInserter provides inserter,
+        LocalReactionResolver provides viewModel::resolveReactions,
     ) {
     Scaffold(
         modifier = modifier
@@ -99,11 +104,13 @@ fun CharacterEditScreen(
             )
             Column(modifier = Modifier.align(Alignment.BottomCenter).imePadding()) {
                 CharacterPanel(
+                    modifier = Modifier.weight(1f, fill = false),
                     character = draft.character,
                     attribute = draft.attribute,
                     rarityColor = draft.rarityArgb?.let { Color(it) },
                     levelSlot = state.levelSlot,
                     skillCategories = state.skillCategories,
+                    characterName = state.name,
                     maxLevel = draft.maxLevel,
                     isMaxLevel = state.isMaxLevel,
                     onReload = viewModel::toggleLevel,
@@ -137,6 +144,13 @@ fun CharacterEditScreen(
                                 viewModel::setUpperSkillDescription,
                             ),
                         ),
+                        specialGauge = SpecialGaugeEdit(
+                            name = EditableText(state.gaugeName, viewModel::setGaugeName),
+                            description = EditableText(
+                                state.gaugeDescription,
+                                viewModel::setGaugeDescription,
+                            ),
+                        ),
                     ),
                 )
                 AttributeBar(
@@ -144,6 +158,9 @@ fun CharacterEditScreen(
                     attributes = state.attributes,
                     inserter = inserter,
                     damageTypes = state.damageTypes,
+                    stats = state.stats,
+                    characterName = state.name,
+                    gaugeLabel = state.gaugeName.ifBlank { stringResource(R.string.special_gauge) },
                     supportsReactions = state.reactionDamageTypes.isNotEmpty(),
                     resolveReactions = viewModel::resolveReactions,
                 )

@@ -12,7 +12,9 @@ import { AttributeRepository } from "./repository/attributes";
 import { CharacterTranslationRepository } from "./repository/character_translations";
 import { GenshinImpactCharacterRepository } from "./repository/genshin_impact_characters";
 import { GameRepository } from "./repository/games";
+import { SpecialGaugeRepository } from "./repository/special_gauges";
 import { GenshinImpactReactionRepository } from "./repository/genshin_impact_reactions";
+import { GenshinImpactStatRepository } from "./repository/genshin_impact_stats";
 import { WutheringWavesCharacterRepository } from "./repository/wuthering_waves_characters";
 import { attributes } from "./routes/attributes";
 import { characters } from "./routes/characters";
@@ -21,6 +23,7 @@ import { games } from "./routes/games";
 const attributeRepository = new AttributeRepository();
 const sources = [new GenshinImpactSource(), new WutheringWavesSource()];
 const reactions = [new GenshinImpactReactionRepository()];
+const stats = [new GenshinImpactStatRepository()];
 const characterRepositories = [
   new GenshinImpactCharacterRepository(),
   new WutheringWavesCharacterRepository(),
@@ -42,6 +45,8 @@ const app = new Elysia()
       sources,
       attributeRepository,
       reactions,
+      stats,
+      new SpecialGaugeRepository(),
       images,
     ),
   )
@@ -52,6 +57,7 @@ const app = new Elysia()
       reactions,
       attributeRepository,
       characterRepositories,
+      stats,
     ),
   )
   .use(

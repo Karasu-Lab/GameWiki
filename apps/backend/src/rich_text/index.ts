@@ -1,16 +1,33 @@
 import { z, ZodError } from "zod";
 import { AttributeRichText, type AttributeSegment } from "./attribute";
+import {
+  CharacterNameRichText,
+  type CharacterNameSegment,
+} from "./character_name";
 import { CombineRichText, type CombineSegment } from "./combine";
+import { GaugeRichText, type GaugeSegment } from "./gauge";
 import { DamageRichText, type DamageSegment } from "./damage";
 import type { RichTextContext } from "./definition";
 import { PercentRichText, type PercentSegment } from "./percent";
+import { StatRichText, type StatSegment } from "./stat";
 
 const attribute = new AttributeRichText();
 const combine = new CombineRichText();
 const percent = new PercentRichText();
 const damage = new DamageRichText();
+const stat = new StatRichText();
+const gauge = new GaugeRichText();
+const characterName = new CharacterNameRichText();
 
-const definitions = [attribute, combine, percent, damage] as const;
+const definitions = [
+  attribute,
+  combine,
+  percent,
+  damage,
+  stat,
+  gauge,
+  characterName,
+] as const;
 
 const tokenPattern = /^<:([a-z0-9-]+?)-:([a-z0-9.,-]*)>$/;
 
@@ -24,11 +41,25 @@ export const richTextTokenSchema = z
     return { richTextId, value };
   })
   .pipe(
-    z.union([attribute.schema, combine.schema, percent.schema, damage.schema]),
+    z.union([
+      attribute.schema,
+      combine.schema,
+      percent.schema,
+      damage.schema,
+      stat.schema,
+      gauge.schema,
+      characterName.schema,
+    ]),
   );
 
 export type RichTextToken =
-  AttributeSegment | CombineSegment | PercentSegment | DamageSegment;
+  | AttributeSegment
+  | CombineSegment
+  | PercentSegment
+  | DamageSegment
+  | StatSegment
+  | GaugeSegment
+  | CharacterNameSegment;
 
 export type RichTextSegment = { type: "text"; text: string } | RichTextToken;
 

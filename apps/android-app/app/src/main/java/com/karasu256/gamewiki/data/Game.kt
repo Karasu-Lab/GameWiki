@@ -1,6 +1,7 @@
 package com.karasu256.gamewiki.data
 
 import androidx.compose.ui.graphics.Color
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -23,10 +24,28 @@ data class SkillCategories(
 )
 
 @Serializable
+enum class StatUnit {
+    @SerialName("flat")
+    Flat,
+
+    @SerialName("percent")
+    Percent,
+
+    @SerialName("decimal")
+    Decimal,
+}
+
+@Serializable
+data class GameStat(
+    val id: String,
+    val unit: StatUnit,
+)
+
+@Serializable
 data class Game(
     val id: String,
     val skillCategories: SkillCategories = SkillCategories(),
-    val stats: List<String> = emptyList(),
+    val stats: List<GameStat> = emptyList(),
     val abbreviation: String? = null,
     val minCharacterLevel: Int,
     val maxCharacterLevel: Int,

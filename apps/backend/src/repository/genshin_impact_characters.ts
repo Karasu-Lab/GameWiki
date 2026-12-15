@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   genshinAffiliationSchema,
   genshinElementSchema,
+  genshinSpecialStats,
   genshinWeaponTypeSchema,
 } from "../data/games/genshin_impact";
 import type { GenshinStatus } from "../data/games/genshin_impact";
@@ -28,6 +29,9 @@ const statusColumns = [
   "defenseAtMaxLevel",
   "ascensionStat",
   "ascensionStatAtMaxLevel",
+  ...genshinSpecialStats.flatMap(
+    ({ column }) => [`${column}AtMinLevel`, `${column}AtMaxLevel`] as const,
+  ),
 ] as const;
 
 const snakeCase = (name: string) =>
@@ -157,6 +161,15 @@ export class GenshinImpactCharacterRepository extends CharacterRepository<Genshi
             atMinLevel: row.attackAtMinLevel,
             atMaxLevel: row.attackAtMaxLevel,
           },
+          special: Object.fromEntries(
+            genshinSpecialStats.map(({ id, column }) => [
+              id,
+              {
+                atMinLevel: row[`${column}AtMinLevel`],
+                atMaxLevel: row[`${column}AtMaxLevel`],
+              },
+            ]),
+          ),
         }
       : null;
   }

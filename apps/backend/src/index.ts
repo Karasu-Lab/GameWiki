@@ -4,6 +4,8 @@ import { GenshinImpactSource } from "./data/games/genshin_impact";
 import { WutheringWavesSource } from "./data/games/wuthering_waves";
 import { HonkaiStarRailSource } from "./data/games/honkai_star_rail";
 import { HonkaiStarRailCharacterRepository } from "./repository/honkai_star_rail_characters";
+import { ZenlessZoneZeroSource } from "./data/games/zenless_zone_zero";
+import { ZenlessZoneZeroCharacterRepository } from "./repository/zenless_zone_zero_characters";
 import { cors } from "./cors";
 import { envelope } from "./envelope";
 import { environment } from "./environment";
@@ -17,6 +19,8 @@ import { GameRepository } from "./repository/games";
 import { SpecialGaugeRepository } from "./repository/special_gauges";
 import { GenshinImpactReactionRepository } from "./repository/genshin_impact_reactions";
 import { GenshinImpactStatRepository } from "./repository/genshin_impact_stats";
+import { ZenlessZoneZeroStatRepository } from "./repository/zenless_zone_zero_stats";
+import { HonkaiStarRailStatRepository } from "./repository/honkai_star_rail_stats";
 import { WutheringWavesCharacterRepository } from "./repository/wuthering_waves_characters";
 import { attributes } from "./routes/attributes";
 import { characters } from "./routes/characters";
@@ -27,13 +31,19 @@ const sources = [
   new GenshinImpactSource(),
   new WutheringWavesSource(),
   new HonkaiStarRailSource(),
+  new ZenlessZoneZeroSource(),
 ];
 const reactions = [new GenshinImpactReactionRepository()];
-const stats = [new GenshinImpactStatRepository()];
+const stats = [
+  new GenshinImpactStatRepository(),
+  new HonkaiStarRailStatRepository(),
+  new ZenlessZoneZeroStatRepository(),
+];
 const characterRepositories = [
   new GenshinImpactCharacterRepository(),
   new WutheringWavesCharacterRepository(),
   new HonkaiStarRailCharacterRepository(),
+  new ZenlessZoneZeroCharacterRepository(),
 ];
 const images = new ImagePipeline(
   new ImageRepository(),

@@ -107,7 +107,7 @@ class CharacterEditViewModel(
                             damageTypes = game.damageTypes,
                             reactionDamageTypes = game.reactionDamageTypes,
                             skillCategories = game.skillCategories,
-                            stats = game.stats,
+                            stats = game.stats.map { stat -> stat.id },
                         )
                     }
                 }

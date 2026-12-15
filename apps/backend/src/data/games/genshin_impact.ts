@@ -115,7 +115,47 @@ export const genshinAscensionSnapshotSchema = z.record(
   z.tuple([genshinAscensionStageSchema, genshinAscensionStageSchema]),
 );
 
-export interface GenshinStatus extends SourceStatus {
+export const genshinSpecialStats = [
+  {
+    id: "elemental-mastery",
+    column: "elementalMastery",
+    label: /^Elemental Mastery$/,
+    base: 0,
+  },
+  {
+    id: "energy-recharge",
+    column: "energyRecharge",
+    label: /^Energy Recharge$/,
+    base: 100,
+  },
+  {
+    id: "crit-rate",
+    column: "critRate",
+    label: /^CRIT Rate( Bonus)?$/,
+    base: 5,
+  },
+  {
+    id: "crit-damage",
+    column: "critDamage",
+    label: /^CRIT DMG( Bonus)?$/,
+    base: 50,
+  },
+  {
+    id: "elemental-damage-bonus",
+    column: "elementalDamageBonus",
+    label: /^(Pyro|Hydro|Dendro|Electro|Anemo|Cryo|Geo) DMG Bonus$/,
+    base: 0,
+  },
+] as const;
+
+type GenshinSpecialColumn = (typeof genshinSpecialStats)[number]["column"];
+
+type GenshinSpecialStatus = Record<
+  `${GenshinSpecialColumn}AtMinLevel` | `${GenshinSpecialColumn}AtMaxLevel`,
+  number
+>;
+
+export interface GenshinStatus extends SourceStatus, GenshinSpecialStatus {
   hpAtMinLevel: number;
   hpAtMaxLevel: number;
   attackAtMinLevel: number;
@@ -212,7 +252,18 @@ export class GenshinImpactSource extends CharacterSource {
       ([externalId, [first, last]]) => {
         const atMinLevel = (stage: number) => ascensionNumber(first[stage]![2]);
         const atMaxLevel = (stage: number) => ascensionNumber(last[stage]![1]);
+        const ascensionStat = first[3]![0];
+        const special = Object.fromEntries(
+          genshinSpecialStats.flatMap(({ column, label, base }) => {
+            const bonus = label.test(ascensionStat) ? atMaxLevel(3) : 0;
+            return [
+              [`${column}AtMinLevel`, base],
+              [`${column}AtMaxLevel`, Math.round((base + bonus) * 10) / 10],
+            ];
+          }),
+        ) as GenshinSpecialStatus;
         return {
+          ...special,
           externalId,
           hpAtMinLevel: atMinLevel(0),
           hpAtMaxLevel: atMaxLevel(0),
@@ -220,7 +271,7 @@ export class GenshinImpactSource extends CharacterSource {
           attackAtMaxLevel: atMaxLevel(1),
           defenseAtMinLevel: atMinLevel(2),
           defenseAtMaxLevel: atMaxLevel(2),
-          ascensionStat: first[3]![0],
+          ascensionStat,
           ascensionStatAtMaxLevel: atMaxLevel(3),
         };
       },

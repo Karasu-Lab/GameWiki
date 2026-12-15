@@ -4,6 +4,7 @@ import {
   honkaiStarRailCombatTypeSchema,
   honkaiStarRailFactionSchema,
   honkaiStarRailPathSchema,
+  honkaiStarRailSpecialStats,
   type HonkaiStarRailStatus,
 } from "../data/games/honkai_star_rail";
 import type { SourceStatus } from "../data/games/source";
@@ -20,6 +21,9 @@ const statusColumns = [
   "defenseAtMaxLevel",
   "speedAtMinLevel",
   "speedAtMaxLevel",
+  ...honkaiStarRailSpecialStats.flatMap(
+    ({ column }) => [`${column}AtMinLevel`, `${column}AtMaxLevel`] as const,
+  ),
 ] as const;
 
 const snakeCase = (name: string) =>
@@ -79,9 +83,15 @@ export class HonkaiStarRailCharacterRepository extends CharacterRepository<Honka
 
   override async updateStatus(
     characterId: string,
-    { hp, attack }: CharacterStatusUpdate,
+    { hp, attack, speed }: CharacterStatusUpdate,
   ): Promise<void> {
     const set = {
+      ...(speed?.atMinLevel === undefined
+        ? {}
+        : { speedAtMinLevel: Math.round(speed.atMinLevel) }),
+      ...(speed?.atMaxLevel === undefined
+        ? {}
+        : { speedAtMaxLevel: Math.round(speed.atMaxLevel) }),
       ...(hp?.atMinLevel === undefined
         ? {}
         : { hpAtMinLevel: Math.round(hp.atMinLevel) }),
@@ -119,6 +129,19 @@ export class HonkaiStarRailCharacterRepository extends CharacterRepository<Honka
             atMinLevel: row.attackAtMinLevel,
             atMaxLevel: row.attackAtMaxLevel,
           },
+          speed: {
+            atMinLevel: row.speedAtMinLevel,
+            atMaxLevel: row.speedAtMaxLevel,
+          },
+          special: Object.fromEntries(
+            honkaiStarRailSpecialStats.map(({ id, column }) => [
+              id,
+              {
+                atMinLevel: row[`${column}AtMinLevel`],
+                atMaxLevel: row[`${column}AtMaxLevel`],
+              },
+            ]),
+          ),
         }
       : null;
   }

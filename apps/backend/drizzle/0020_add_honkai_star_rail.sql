@@ -9,22 +9,6 @@ INSERT INTO `attributes` (`id`, `game`, `key`, `color`, `icon_url`) VALUES
 	(lower(hex(randomblob(12))), 'honkai-star-rail', 'quantum', '#7A6BF0', 'https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2024/03/27/2d33de43649b480e1d6a9fdb6599b2cb_7381386544905042228.png'),
 	(lower(hex(randomblob(12))), 'honkai-star-rail', 'imaginary', '#F2DA4E', 'https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2024/03/27/9ab11de799de29f5c6abbac0a2b305e1_7514369334565575603.png');
 --> statement-breakpoint
-INSERT INTO `attribute_translations` (`id`, `attribute_id`, `locale`, `name`) VALUES
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'physical'), 'ja-jp', '物理'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'physical'), 'en-us', 'Physical'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'fire'), 'ja-jp', '炎'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'fire'), 'en-us', 'Fire'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'ice'), 'ja-jp', '氷'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'ice'), 'en-us', 'Ice'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'lightning'), 'ja-jp', '雷'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'lightning'), 'en-us', 'Lightning'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'wind'), 'ja-jp', '風'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'wind'), 'en-us', 'Wind'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'quantum'), 'ja-jp', '量子'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'quantum'), 'en-us', 'Quantum'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'imaginary'), 'ja-jp', '虚数'),
-	(lower(hex(randomblob(12))), (SELECT `id` FROM `attributes` WHERE `game` = 'honkai-star-rail' AND `key` = 'imaginary'), 'en-us', 'Imaginary');
---> statement-breakpoint
 CREATE TABLE `honkai_star_rail_character_status` (
 	`character_id` text PRIMARY KEY NOT NULL,
 	`hp_at_min_level` integer NOT NULL,

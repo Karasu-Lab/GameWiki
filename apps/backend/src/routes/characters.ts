@@ -15,6 +15,8 @@ import type { AttributeRepository } from "../repository/attributes";
 import type { CharacterTranslationRepository } from "../repository/character_translations";
 import type { CharacterRepository } from "../repository/characters";
 import type { ReactionRepository } from "../repository/reactions";
+import type { SpecialGaugeRepository } from "../repository/special_gauges";
+import type { StatRepository } from "../repository/stats";
 
 export const characters = (
   repositories: CharacterRepository[],
@@ -22,6 +24,8 @@ export const characters = (
   sources: CharacterSource[],
   attributeRepository: AttributeRepository,
   reactions: readonly ReactionRepository[],
+  stats: readonly StatRepository[],
+  specialGauges: SpecialGaugeRepository,
   images: ImagePipeline,
 ) => {
   const game = z
@@ -42,7 +46,8 @@ export const characters = (
     const status = (await repository?.findStatus(character.id)) ?? null;
     const enabledReactions =
       (await repository?.findReactions(character.id)) ?? null;
-    return { ...replaced, status, reactions: enabledReactions };
+    const specialGauge = await specialGauges.findByCharacter(character.id);
+    return { ...replaced, status, reactions: enabledReactions, specialGauge };
   };
 
   return new Elysia({ prefix: "/api/v1/characters" })
@@ -94,6 +99,7 @@ export const characters = (
           body.skill?.description,
           body.upperSkill?.name,
           body.upperSkill?.description,
+          body.specialGauge?.description,
         ].flatMap((text) => (text === undefined ? [] : [parseRichText(text)]));
         const keysById = new Map(
           (await attributeRepository.findByGame(character.game)).map(
@@ -117,6 +123,7 @@ export const characters = (
           game: character.game,
           attributeKeys: keysById,
           reactions: reaction,
+          stats: stats.find(({ game }) => game === character.game),
           enabledReactions,
         };
         if (
@@ -136,6 +143,9 @@ export const characters = (
           skill: body.skill,
           upperSkill: body.upperSkill,
         });
+        if (body.specialGauge) {
+          await specialGauges.update(character.id, body.specialGauge);
+        }
         if (body.reactions) {
           await repository.updateReactions(character.id, body.reactions);
         }

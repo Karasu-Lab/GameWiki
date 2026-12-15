@@ -6,6 +6,7 @@ import type { AttributeRepository } from "../repository/attributes";
 import type { CharacterRepository } from "../repository/characters";
 import type { GameRepository } from "../repository/games";
 import type { ReactionRepository } from "../repository/reactions";
+import type { StatRepository } from "../repository/stats";
 import { damageRichTextIdsFor } from "../rich_text";
 
 export const games = (
@@ -14,6 +15,7 @@ export const games = (
   reactions: readonly ReactionRepository[],
   attributeRepository: AttributeRepository,
   characterRepositories: readonly CharacterRepository[],
+  stats: readonly StatRepository[],
 ) =>
   new Elysia({ prefix: "/api/v1/games" })
     .get("/", async () =>
@@ -30,6 +32,7 @@ export const games = (
             {
               ...row,
               ...source.characterLevels,
+              stats: stats.find(({ game }) => game === row.id)?.statIds ?? [],
               skillCategories: characterRepositories.find(
                 ({ game }) => game === row.id,
               )?.skillCategories ?? { skill: null, upperSkill: null },

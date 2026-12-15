@@ -35,7 +35,14 @@ fun rememberRichTextEnv(gameId: String): RichTextEnv {
         }.getOrDefault(emptyMap())
     }
     val combineLabel = stringResource(R.string.combine_plus)
-    return remember(labels, colors, combineLabel) { RichTextEnv(labels, colors, combineLabel) }
+    val statLabels = StatType.entries.associateWith { stringResource(it.labelRes) }
+    val subjects = LocalRichTextSubjects.current
+    val gaugeLabel = subjects.gaugeName?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.special_gauge)
+    val characterName = subjects.characterName.orEmpty()
+    return remember(labels, colors, combineLabel, statLabels, gaugeLabel, characterName) {
+        RichTextEnv(labels, colors, combineLabel, statLabels, gaugeLabel, characterName)
+    }
 }
 
 @Composable

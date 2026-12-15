@@ -16,6 +16,12 @@ data class CharacterStatus(
 ) : java.io.Serializable
 
 @Serializable
+data class SpecialGauge(
+    val name: String? = null,
+    val description: String? = null,
+) : java.io.Serializable
+
+@Serializable
 data class Character(
     val id: String,
     val game: String,
@@ -34,6 +40,7 @@ data class Character(
     val skillDescription: String? = null,
     val upperSkillName: String? = null,
     val upperSkillDescription: String? = null,
+    val specialGauge: SpecialGauge? = null,
     val thumbnailOffsetX: Double = 0.0,
     val thumbnailOffsetY: Double = 0.0,
     val thumbnailScale: Double = 1.0,

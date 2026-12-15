@@ -10,6 +10,7 @@ import com.karasu256.gamewiki.data.SkillCategories
 import com.karasu256.gamewiki.data.CharacterStatus
 import com.karasu256.gamewiki.data.CharacterUpdate
 import com.karasu256.gamewiki.data.SkillUpdate
+import com.karasu256.gamewiki.data.SpecialGaugeUpdate
 import com.karasu256.gamewiki.data.StatValue
 import com.karasu256.gamewiki.data.StatValueUpdate
 import com.karasu256.gamewiki.data.StatusUpdate
@@ -32,6 +33,8 @@ data class CharacterEditUiState(
     val skillDescription: String,
     val upperSkillName: String,
     val upperSkillDescription: String,
+    val gaugeName: String,
+    val gaugeDescription: String,
     val reactions: List<String>?,
     val status: CharacterStatus?,
     val isMaxLevel: Boolean,
@@ -44,6 +47,7 @@ data class CharacterEditUiState(
     val damageTypes: List<String> = emptyList(),
     val reactionDamageTypes: List<String> = emptyList(),
     val skillCategories: SkillCategories = SkillCategories(),
+    val stats: List<String> = emptyList(),
 ) {
     val hp: Int? get() = status?.hp?.valueAt(isMaxLevel)
     val attack: Int? get() = status?.attack?.valueAt(isMaxLevel)
@@ -71,6 +75,8 @@ class CharacterEditViewModel(
             skillDescription = original.skillDescription.orEmpty(),
             upperSkillName = original.upperSkillName.orEmpty(),
             upperSkillDescription = original.upperSkillDescription.orEmpty(),
+            gaugeName = original.specialGauge?.name.orEmpty(),
+            gaugeDescription = original.specialGauge?.description.orEmpty(),
             reactions = original.reactions,
             status = original.status,
             isMaxLevel = draft.atMaxLevel,
@@ -101,6 +107,7 @@ class CharacterEditViewModel(
                             damageTypes = game.damageTypes,
                             reactionDamageTypes = game.reactionDamageTypes,
                             skillCategories = game.skillCategories,
+                            stats = game.stats,
                         )
                     }
                 }
@@ -135,6 +142,10 @@ class CharacterEditViewModel(
 
     fun setUpperSkillDescription(value: String) =
         _uiState.update { it.copy(upperSkillDescription = value) }
+
+    fun setGaugeName(value: String) = _uiState.update { it.copy(gaugeName = value) }
+
+    fun setGaugeDescription(value: String) = _uiState.update { it.copy(gaugeDescription = value) }
 
     fun setHp(value: Int) = _uiState.update { state ->
         state.copy(status = state.status?.let { it.copy(hp = it.hp.with(state.isMaxLevel, value)) })
@@ -207,6 +218,11 @@ class CharacterEditViewModel(
                 name = state.upperSkillName.takeIf { it != original.upperSkillName.orEmpty() },
                 description = state.upperSkillDescription
                     .takeIf { it != original.upperSkillDescription.orEmpty() },
+            ).takeUnless { it.isEmpty },
+            specialGauge = SpecialGaugeUpdate(
+                name = state.gaugeName.takeIf { it != original.specialGauge?.name.orEmpty() },
+                description = state.gaugeDescription
+                    .takeIf { it != original.specialGauge?.description.orEmpty() },
             ).takeUnless { it.isEmpty },
             thumbnail = thumbnail.takeUnless { it.isEmpty },
             status = status.takeUnless { it.isEmpty },

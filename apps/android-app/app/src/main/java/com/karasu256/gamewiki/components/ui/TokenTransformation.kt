@@ -37,6 +37,20 @@ internal class TokenOffsetMapping(
     private val tokens: List<RichToken>,
     private val lengths: List<Int>,
 ) : OffsetMapping {
+    fun originalIndexOfTransformedChar(index: Int): Int {
+        var removed = 0
+        for ((tokenIndex, token) in tokens.withIndex()) {
+            val start = token.start - removed
+            val length = lengths[tokenIndex]
+            when {
+                index < start -> return index + removed
+                index < start + length -> return token.start
+                else -> removed += token.end - token.start - length
+            }
+        }
+        return index + removed
+    }
+
     override fun originalToTransformed(offset: Int): Int {
         var removed = 0
         for ((index, token) in tokens.withIndex()) {

@@ -26,6 +26,7 @@ data class SkillCategories(
 data class Game(
     val id: String,
     val skillCategories: SkillCategories = SkillCategories(),
+    val stats: List<String> = emptyList(),
     val abbreviation: String? = null,
     val minCharacterLevel: Int,
     val maxCharacterLevel: Int,

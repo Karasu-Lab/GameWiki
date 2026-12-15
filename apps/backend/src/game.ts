@@ -28,10 +28,16 @@ export const skillUpdateSchema = z.object({
   description: richTextSchema.optional(),
 });
 
+export const specialGaugeUpdateSchema = z.object({
+  name: z.string().optional(),
+  description: richTextSchema.optional(),
+});
+
 export const characterUpdateSchema = z.object({
   name: z.string().trim().min(1).optional(),
   skill: skillUpdateSchema.optional(),
   upperSkill: skillUpdateSchema.optional(),
+  specialGauge: specialGaugeUpdateSchema.optional(),
   reactions: z.array(z.string()).optional(),
   thumbnail: z
     .object({
@@ -57,6 +63,7 @@ export const gameSchema = z
   .object({
     id: z.string(),
     skillCategories: skillCategoriesSchema,
+    stats: z.array(z.string()),
     abbreviation: z.string().nullable(),
     rarities: z.array(characterRaritySchema).min(1),
     damageTypes: z.array(z.string()),
@@ -64,6 +71,7 @@ export const gameSchema = z
   })
   .extend(characterLevelRangeSchema.shape);
 
+export type SpecialGaugeUpdate = z.infer<typeof specialGaugeUpdateSchema>;
 export type SkillCategories = z.infer<typeof skillCategoriesSchema>;
 export type CharacterStatus = z.infer<typeof characterStatusSchema>;
 export type CharacterStatusUpdate = z.infer<typeof characterStatusUpdateSchema>;

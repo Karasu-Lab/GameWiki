@@ -155,6 +155,27 @@ export const genshinImpactCharacterReactions = sqliteTable(
   (table) => [primaryKey({ columns: [table.characterId, table.richTextId] })],
 );
 
+export const specialGauges = sqliteTable("special_gauges", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => createId()),
+  characterId: text("character_id")
+    .notNull()
+    .unique()
+    .references(() => characters.id, { onDelete: "cascade" }),
+  name: text("name"),
+});
+
+export const specialGaugeDescriptions = sqliteTable(
+  "special_gauge_descriptions",
+  {
+    gaugeId: text("gauge_id")
+      .primaryKey()
+      .references(() => specialGauges.id, { onDelete: "cascade" }),
+    description: text("description").notNull(),
+  },
+);
+
 export type ImageKind = (typeof images.kind.enumValues)[number];
 export type NewImage = typeof images.$inferInsert;
 export type Attribute = typeof attributes.$inferSelect;

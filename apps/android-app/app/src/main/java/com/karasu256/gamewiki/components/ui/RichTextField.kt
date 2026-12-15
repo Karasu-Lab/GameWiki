@@ -17,6 +17,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -24,11 +26,13 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.IntOffset
+import com.karasu256.gamewiki.R
 import kotlin.math.roundToInt
 
 @Composable
@@ -74,6 +78,24 @@ fun RichTextField(
     val tokens = remember(field.text) { RichTextFormat.tokens(field.text) }
     val lengths = remember(tokens, env) { tokens.replacementLengths(env) }
     val transformation = remember(env) { TokenVisualTransformation(env) }
+    var pressAt by remember { mutableStateOf<Offset?>(null) }
+    LaunchedEffect(pressAt) {
+        val position = pressAt ?: return@LaunchedEffect
+        pressAt = null
+        delay(80)
+        val result = layout ?: return@LaunchedEffect
+        val length = result.layoutInput.text.length
+        if (length == 0) return@LaunchedEffect
+        val raw = result.getOffsetForPosition(position)
+        val hit = result.getBoundingBox(raw.coerceIn(0, length - 1)).contains(position)
+        val character = (if (hit) raw else raw - 1).coerceIn(0, length - 1)
+        val original = TokenOffsetMapping(tokens, lengths).originalIndexOfTransformedChar(character)
+        selectionRangeAt(field.text, tokens, original)?.let { field = field.copy(selection = it) }
+    }
+    val swap = rememberReactionSwap(field, tokens)
+    val swapLabels = DamageType.entries.associateWith {
+        stringResource(R.string.reaction_swap, env.damageLabels[it].orEmpty())
+    }
     BasicTextField(
         value = field,
         onValueChange = commit,
@@ -122,6 +144,12 @@ fun RichTextField(
         },
         modifier = modifier
             .fillMaxWidth()
+            .onLongPressObserved { pressAt = it }
+            .reactionSwapMenu(swap, swapLabels) { token, type ->
+                val swapped = swapReactionToken(field, token, type)
+                field = swapped
+                currentOnValueChange(swapped.text)
+            }
             .onPreviewKeyEvent { event ->
                 val movingLeft = event.key == Key.DirectionLeft
                 if (

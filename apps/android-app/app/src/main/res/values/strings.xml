@@ -4,6 +4,14 @@
     <string name="favorite">お気に入り</string>
     <string name="hp">HP</string>
     <string name="attack">攻撃力</string>
+    <string name="defense">防御力</string>
+    <string name="elemental_mastery">元素熟知</string>
+    <string name="crit_rate">会心率</string>
+    <string name="crit_damage">会心ダメージ</string>
+    <string name="elemental_damage_bonus">元素ダメージ増強</string>
+    <string name="special_gauge">特殊ゲージ</string>
+    <string name="special_gauge_name_hint">特殊ゲージ名を入力</string>
+    <string name="special_gauge_hint">特殊ゲージの説明を入力</string>
     <string name="level_label">レベル</string>
     <string name="max_level_label">最大レベル</string>
     <string name="reload">リロード</string>
@@ -31,6 +39,7 @@
     <string name="damage_lunar_crystallize">月結晶</string>
     <string name="damage_star_electro">星電導</string>
     <string name="damage_suffix">ダメージ</string>
+    <string name="reaction_swap">%1$sに切り替え</string>
     <string name="skill_category_elemental_skill">元素スキル</string>
     <string name="skill_category_elemental_burst">元素爆発</string>
     <string name="special_reaction">特殊反応</string>

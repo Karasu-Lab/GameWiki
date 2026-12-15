@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ import com.karasu256.gamewiki.R
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
 import com.karasu256.gamewiki.data.SkillCategories
+import com.karasu256.gamewiki.data.SpecialGauge
 import com.karasu256.gamewiki.screens.CharacterStatusUiState
 import kotlinx.coroutines.delay
 
@@ -44,6 +46,7 @@ data class PanelEdit(
     val attack: EditableValue?,
     val skill: SkillEdit?,
     val upperSkill: SkillEdit?,
+    val specialGauge: SpecialGaugeEdit?,
 )
 
 @Composable
@@ -63,6 +66,8 @@ fun CharacterPanel(
     rarityColor: Color? = null,
     levelSlot: SlotNumberController? = null,
     skillCategories: SkillCategories = SkillCategories(),
+    characterName: String? = null,
+    specialGauge: SpecialGauge? = null,
     maxLevel: Int = 1,
     isMaxLevel: Boolean = false,
     onReload: () -> Unit = {},
@@ -89,7 +94,17 @@ fun CharacterPanel(
         label = "reloadColor",
     )
 
-    Box(modifier = modifier.fillMaxWidth().height(bodyHeight + rise)) {
+    val subjects = RichTextSubjects(
+        characterName = characterName ?: character.name ?: character.externalId,
+        gaugeName = edit?.specialGauge?.name?.value ?: specialGauge?.name,
+    )
+    CompositionLocalProvider(LocalRichTextSubjects provides subjects) {
+    val panelHeight = if (edit == null) {
+        Modifier.height(bodyHeight + rise)
+    } else {
+        Modifier.heightIn(min = bodyHeight + rise)
+    }
+    Box(modifier = modifier.fillMaxWidth().then(panelHeight)) {
         Surface(
             color = color,
             shape = IconTabShape(
@@ -99,7 +114,7 @@ fun CharacterPanel(
                 fillet = fillet,
                 bodyCorner = bodyCorner,
             ),
-            modifier = Modifier.fillMaxWidth().height(bodyHeight + rise),
+            modifier = Modifier.matchParentSize(),
         ) {
             Box(modifier = Modifier.fillMaxSize().hitArea())
         }
@@ -107,7 +122,7 @@ fun CharacterPanel(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(end = 16.dp, top = rise + 12.dp)
+                .padding(end = 16.dp, top = rise + 12.dp, bottom = 12.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
             Row(
@@ -166,6 +181,13 @@ fun CharacterPanel(
                     editing = edit != null,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                SpecialGaugeContainer(
+                    gameId = character.game,
+                    name = specialGauge?.name,
+                    description = specialGauge?.description,
+                    editable = edit?.specialGauge,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
         PanelActionButtons(
@@ -183,10 +205,10 @@ fun CharacterPanel(
             attribute = attribute,
             backgroundColor = rarityColor,
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = iconMargin, bottom = bodyHeight - iconSize)
-                .offset(y = -iconLift)
+                .align(Alignment.TopStart)
+                .padding(start = iconMargin, top = iconMargin)
                 .size(iconSize),
         )
+    }
     }
 }

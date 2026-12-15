@@ -29,9 +29,18 @@ const definitions = [
   characterName,
 ] as const;
 
-const tokenPattern = /^<:([a-z0-9-]+?)-:([a-z0-9.,-]*)>$/;
+const richTextIds = definitions
+  .flatMap(({ richTextIds }) => [...richTextIds])
+  .sort((a, b) => b.length - a.length);
 
-const tokenCandidatePattern = /<:[^>]*>/g;
+const tokenPattern = new RegExp(
+  `^<(${richTextIds.join("|")})-([a-z0-9.,-]*)>$`,
+);
+
+const tokenCandidatePattern = new RegExp(
+  `<(?:${richTextIds.join("|")})-[^>]*>`,
+  "g",
+);
 
 export const richTextTokenSchema = z
   .string()
@@ -86,7 +95,7 @@ export const richTextSchema = z.string().superRefine((text, context) => {
     if (error instanceof ZodError) {
       context.addIssue({
         code: "custom",
-        message: "Invalid rich text token. Expected <:richTextId-:value>",
+        message: "Invalid rich text token. Expected <richTextId-value>",
       });
       return;
     }

@@ -6,9 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RichTextBoundaryTest {
-    private val fire = "<:attribute-:fire>"
-    private val water = "<:attribute-:water>"
-    private val plus = "<:combine-:plus>"
+    private val fire = "<attribute-fire>"
+    private val water = "<attribute-water>"
+    private val plus = "<combine-plus>"
 
     private fun edit(old: String, oldCursor: Int, new: String, newCursor: Int): TextFieldValue =
         repairBrokenTokens(
@@ -82,14 +82,14 @@ class RichTextBoundaryTest {
 
     @Test
     fun invalidTokenDoesNotSwallowFollowingValidToken() {
-        val text = "<:attribute-:Fire>$water"
+        val text = "<attribute-Fire>$water"
         val tokens = RichTextFormat.tokens(text)
         assertEquals(listOf("water"), tokens.map { it.value })
     }
 
     @Test
     fun unterminatedTokenIsNotRecognised() {
-        assertEquals(emptyList<RichToken>(), RichTextFormat.tokens("<:attribute-:fire"))
+        assertEquals(emptyList<RichToken>(), RichTextFormat.tokens("<attribute-fire"))
     }
 
     @Test

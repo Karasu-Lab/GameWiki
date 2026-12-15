@@ -55,24 +55,29 @@ data class RichToken(
 }
 
 object RichTextFormat {
-    private val pattern = Regex("<:([a-z0-9-]+?)-:([a-z0-9.,-]*)>")
+    private val richTextIds =
+        (listOf("attribute", "combine", "stat", "gauge", "character") +
+            PercentType.entries.map { it.richTextId } +
+            DamageType.entries.map { it.richTextId })
+            .sortedByDescending { it.length }
+    private val pattern = Regex("<(${richTextIds.joinToString("|")})-([a-z0-9.,-]*)>")
     private val attributeValue = Regex("[a-z0-9]+")
     private val damageValue = Regex("(\\d+(\\.\\d+)?)?(,-?\\d+(\\.\\d+)?)?")
 
-    fun attributeToken(attributeId: String) = "<:attribute-:$attributeId>"
+    fun attributeToken(attributeId: String) = "<attribute-$attributeId>"
 
-    fun combineToken() = "<:combine-:plus>"
+    fun combineToken() = "<combine-plus>"
 
-    fun statToken(type: StatType) = "<:stat-:${type.id}>"
+    fun statToken(type: StatType) = "<stat-${type.id}>"
 
-    fun gaugeToken() = "<:gauge-:special>"
+    fun gaugeToken() = "<gauge-special>"
 
-    fun characterNameToken() = "<:character-:name>"
+    fun characterNameToken() = "<character-name>"
 
-    fun percentToken(type: PercentType, value: String) = "<:${type.richTextId}-:$value>"
+    fun percentToken(type: PercentType, value: String) = "<${type.richTextId}-$value>"
 
     fun damageToken(type: DamageType, percent: String?, extra: String?) =
-        "<:${type.richTextId}-:${percent.orEmpty()}${extra?.let { ",$it" }.orEmpty()}>"
+        "<${type.richTextId}-${percent.orEmpty()}${extra?.let { ",$it" }.orEmpty()}>"
 
     fun tokens(text: String): List<RichToken> =
         pattern.findAll(text)

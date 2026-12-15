@@ -45,7 +45,15 @@ const app = new Elysia()
       images,
     ),
   )
-  .use(games(new GameRepository(), sources, reactions, attributeRepository))
+  .use(
+    games(
+      new GameRepository(),
+      sources,
+      reactions,
+      attributeRepository,
+      characterRepositories,
+    ),
+  )
   .use(
     attributes(
       sources.map(({ game }) => game),

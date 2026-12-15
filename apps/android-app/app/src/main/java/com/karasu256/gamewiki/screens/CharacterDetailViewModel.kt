@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
 import com.karasu256.gamewiki.data.CharacterDraft
+import com.karasu256.gamewiki.data.SkillCategories
 import com.karasu256.gamewiki.components.ui.SlotNumberController
 import com.karasu256.gamewiki.repository.AttributeRepository
 import com.karasu256.gamewiki.repository.CharacterRepository
@@ -29,6 +30,7 @@ data class CharacterDetailUiState(
     val levelCaps: List<Int> = emptyList(),
     val rarityColor: Color? = null,
     val levelSlot: SlotNumberController? = null,
+    val skillCategories: SkillCategories = SkillCategories(),
 ) {
     val isMaxLevel: Boolean get() = defaultMaxLevel > minLevel && level >= defaultMaxLevel
     val isMinLevel: Boolean get() = level <= minLevel
@@ -65,6 +67,7 @@ class CharacterDetailViewModel(
                     defaultMaxLevel = game?.defaultMaxCharacterLevel ?: it.defaultMaxLevel,
                     levelCaps = game?.characterLevelCaps ?: it.levelCaps,
                     rarityColor = game?.rarityColor(it.character.rarity),
+                    skillCategories = game?.skillCategories ?: it.skillCategories,
                     levelSlot = game?.let { g ->
                         SlotNumberController(g.minCharacterLevel, g.defaultMaxCharacterLevel)
                     },

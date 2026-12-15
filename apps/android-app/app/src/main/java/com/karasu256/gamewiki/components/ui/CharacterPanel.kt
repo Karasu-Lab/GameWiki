@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Refresh
@@ -59,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import com.karasu256.gamewiki.R
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
+import com.karasu256.gamewiki.data.SkillCategories
 import com.karasu256.gamewiki.screens.CharacterStatusUiState
 import com.karasu256.gamewiki.screens.StatSlot
 import kotlinx.coroutines.delay
@@ -103,6 +107,7 @@ fun CharacterPanel(
     status: CharacterStatusUiState = CharacterStatusUiState(),
     rarityColor: Color? = null,
     levelSlot: SlotNumberController? = null,
+    skillCategories: SkillCategories = SkillCategories(),
     maxLevel: Int = 1,
     isMaxLevel: Boolean = false,
     onReload: () -> Unit = {},
@@ -155,9 +160,10 @@ fun CharacterPanel(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
                     .padding(start = tabWidth + 8.dp),
             ) {
-                BorderedContainer {
+                BorderedContainer(modifier = Modifier.fillMaxHeight()) {
                     StatItem(
                         icon = Icons.Filled.Favorite,
                         label = stringResource(R.string.hp),
@@ -185,6 +191,7 @@ fun CharacterPanel(
             ) {
                 SkillContainer(
                     gameId = character.game,
+                    category = SkillCategory.of(skillCategories.skill)?.let { stringResource(it.labelRes) },
                     name = character.skillName,
                     nameHint = stringResource(R.string.skill_name_hint),
                     description = character.skillDescription,
@@ -195,6 +202,7 @@ fun CharacterPanel(
                 )
                 SkillContainer(
                     gameId = character.game,
+                    category = SkillCategory.of(skillCategories.upperSkill)?.let { stringResource(it.labelRes) },
                     name = character.upperSkillName,
                     nameHint = stringResource(R.string.upper_skill_name_hint),
                     description = character.upperSkillDescription,
@@ -363,7 +371,7 @@ private fun LevelContainer(
         label = "levelTextColor",
     )
     val levelStyle = MaterialTheme.typography.bodyLarge.copy(color = levelColor)
-    BorderedContainer {
+    BorderedContainer(modifier = Modifier.fillMaxHeight()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(text = stringResource(R.string.level_label), style = levelStyle)
             Spacer(modifier = Modifier.weight(1f))
@@ -389,7 +397,11 @@ private fun LevelContainer(
 
 private fun Modifier.widthFractionAtLeastContent(fraction: Float): Modifier =
     layout { measurable, constraints ->
-        val limit = (constraints.maxWidth * fraction).roundToInt()
+        val limit = if (constraints.hasBoundedWidth) {
+            (constraints.maxWidth * fraction).roundToInt()
+        } else {
+            0
+        }
         val required = measurable.maxIntrinsicWidth(constraints.maxHeight)
         val width = maxOf(limit, required).coerceAtMost(constraints.maxWidth)
         val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = width))
@@ -399,6 +411,7 @@ private fun Modifier.widthFractionAtLeastContent(fraction: Float): Modifier =
 @Composable
 private fun SkillContainer(
     gameId: String,
+    category: String?,
     name: String?,
     nameHint: String,
     description: String?,
@@ -413,14 +426,17 @@ private fun SkillContainer(
         .copy(color = MaterialTheme.colorScheme.onSurface)
     BorderedContainer(widthFraction = null, modifier = modifier) {
         if (editing && editable != null) {
-            RichTextField(
-                value = editable.name.value,
-                onValueChange = editable.name.onChange,
-                gameId = gameId,
-                hint = nameHint,
-                style = nameStyle,
-                lines = 1,
-            )
+            SkillHeader(category = category, style = nameStyle) { headerModifier ->
+                RichTextField(
+                    value = editable.name.value,
+                    onValueChange = editable.name.onChange,
+                    gameId = gameId,
+                    hint = nameHint,
+                    style = nameStyle,
+                    lines = 1,
+                    modifier = headerModifier,
+                )
+            }
             RichTextField(
                 value = editable.description.value,
                 onValueChange = editable.description.onChange,
@@ -430,12 +446,15 @@ private fun SkillContainer(
                 lines = descriptionLines,
             )
         } else {
-            RichText(
-                text = name,
-                gameId = gameId,
-                style = nameStyle,
-                maxLines = 1,
-            )
+            SkillHeader(category = category, style = nameStyle) { headerModifier ->
+                RichText(
+                    text = name,
+                    gameId = gameId,
+                    style = nameStyle,
+                    maxLines = 1,
+                    modifier = headerModifier,
+                )
+            }
             RichText(
                 text = description,
                 gameId = gameId,
@@ -444,6 +463,27 @@ private fun SkillContainer(
                 maxLines = descriptionLines,
             )
         }
+    }
+}
+
+@Composable
+private fun SkillHeader(
+    category: String?,
+    style: TextStyle,
+    content: @Composable (Modifier) -> Unit,
+) {
+    if (category == null) {
+        content(Modifier.fillMaxWidth())
+        return
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text = category, style = style, maxLines = 1)
+        Icon(
+            imageVector = Icons.Filled.Circle,
+            contentDescription = null,
+            modifier = Modifier.padding(horizontal = 6.dp).size(6.dp),
+        )
+        content(Modifier.weight(1f))
     }
 }
 

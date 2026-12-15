@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { CharacterSource } from "../data/games/source";
 import { gameSchema } from "../game";
 import type { AttributeRepository } from "../repository/attributes";
+import type { CharacterRepository } from "../repository/characters";
 import type { GameRepository } from "../repository/games";
 import type { ReactionRepository } from "../repository/reactions";
 import { damageRichTextIdsFor } from "../rich_text";
@@ -12,6 +13,7 @@ export const games = (
   sources: readonly CharacterSource[],
   reactions: readonly ReactionRepository[],
   attributeRepository: AttributeRepository,
+  characterRepositories: readonly CharacterRepository[],
 ) =>
   new Elysia({ prefix: "/api/v1/games" })
     .get("/", async () =>
@@ -21,17 +23,21 @@ export const games = (
           if (!source) {
             return [];
           }
-          const reactionIds =
-            reactions.find(({ game }) => game === row.id)?.richTextIds ?? [];
+          const reaction = reactions.find(({ game }) => game === row.id);
+          const abilityIds = reaction?.abilityIds ?? [];
+          const abilityRichTextIds = reaction?.abilityRichTextIds ?? [];
           return [
             {
               ...row,
               ...source.characterLevels,
+              skillCategories: characterRepositories.find(
+                ({ game }) => game === row.id,
+              )?.skillCategories ?? { skill: null, upperSkill: null },
               rarities: source.rarities,
               damageTypes: damageRichTextIdsFor(row.id).filter(
-                (id) => !reactionIds.includes(id),
+                (id) => !abilityRichTextIds.includes(id),
               ),
-              reactionDamageTypes: reactionIds,
+              reactionDamageTypes: abilityIds,
             },
           ];
         }),

@@ -48,9 +48,15 @@ export const characterRaritySchema = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
 });
 
+export const skillCategoriesSchema = z.object({
+  skill: z.string().nullable(),
+  upperSkill: z.string().nullable(),
+});
+
 export const gameSchema = z
   .object({
     id: z.string(),
+    skillCategories: skillCategoriesSchema,
     abbreviation: z.string().nullable(),
     rarities: z.array(characterRaritySchema).min(1),
     damageTypes: z.array(z.string()),
@@ -58,6 +64,7 @@ export const gameSchema = z
   })
   .extend(characterLevelRangeSchema.shape);
 
+export type SkillCategories = z.infer<typeof skillCategoriesSchema>;
 export type CharacterStatus = z.infer<typeof characterStatusSchema>;
 export type CharacterStatusUpdate = z.infer<typeof characterStatusUpdateSchema>;
 export type CharacterUpdate = z.infer<typeof characterUpdateSchema>;

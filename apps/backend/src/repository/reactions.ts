@@ -1,6 +1,7 @@
 export interface ReactionResult {
   richTextId: string;
   conditional: boolean;
+  ability: string | null;
 }
 
 export abstract class ReactionRepository {
@@ -8,12 +9,27 @@ export abstract class ReactionRepository {
 
   abstract readonly reactions: readonly {
     richTextId: string;
-    conditional: boolean;
+    ability?: string;
     combinations: readonly (readonly string[])[];
   }[];
 
   get richTextIds() {
     return this.reactions.map(({ richTextId }) => richTextId);
+  }
+
+  get abilityIds() {
+    return [...new Set(this.reactions.flatMap(({ ability }) => ability ?? []))];
+  }
+
+  get abilityRichTextIds() {
+    return this.reactions
+      .filter(({ ability }) => ability !== undefined)
+      .map(({ richTextId }) => richTextId);
+  }
+
+  abilityOf(richTextId: string) {
+    return this.reactions.find((reaction) => reaction.richTextId === richTextId)
+      ?.ability;
   }
 
   resolve(elements: readonly string[]): ReactionResult[] {
@@ -26,6 +42,10 @@ export abstract class ReactionRepository {
             combination.every((element) => given.has(element)),
         ),
       )
-      .map(({ richTextId, conditional }) => ({ richTextId, conditional }));
+      .map(({ richTextId, ability }) => ({
+        richTextId,
+        conditional: ability !== undefined,
+        ability: ability ?? null,
+      }));
   }
 }

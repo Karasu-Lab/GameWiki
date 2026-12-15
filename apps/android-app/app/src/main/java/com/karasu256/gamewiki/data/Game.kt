@@ -13,11 +13,19 @@ data class Rarity(
 data class Reaction(
     val richTextId: String,
     val conditional: Boolean,
+    val ability: String? = null,
+)
+
+@Serializable
+data class SkillCategories(
+    val skill: String? = null,
+    val upperSkill: String? = null,
 )
 
 @Serializable
 data class Game(
     val id: String,
+    val skillCategories: SkillCategories = SkillCategories(),
     val abbreviation: String? = null,
     val minCharacterLevel: Int,
     val maxCharacterLevel: Int,

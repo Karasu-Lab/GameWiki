@@ -15,6 +15,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.karasu256.gamewiki.R
 
+enum class ReactionAbility(val id: String, val labelRes: Int) {
+    Lunar("damage-lunar", R.string.damage_lunar),
+    StarElectro("damage-star-electro", R.string.damage_star_electro),
+}
+
 @Composable
 fun ReactionToggles(
     reactionIds: List<String>,
@@ -30,11 +35,11 @@ fun ReactionToggles(
             onCheckedChange = onToggleAll,
             style = MaterialTheme.typography.titleMedium,
         )
-        DamageType.entries.filter { it.richTextId in reactionIds }.forEach { type ->
+        ReactionAbility.entries.filter { it.id in reactionIds }.forEach { ability ->
             ToggleRow(
-                label = stringResource(type.labelRes),
-                checked = type.richTextId in enabled,
-                onCheckedChange = { onToggle(type.richTextId, it) },
+                label = stringResource(ability.labelRes),
+                checked = ability.id in enabled,
+                onCheckedChange = { onToggle(ability.id, it) },
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(start = 16.dp),
             )

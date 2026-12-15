@@ -16,6 +16,7 @@ import type {
   CharacterStatus,
   CharacterStatusUpdate,
   CharacterUpdate,
+  SkillCategories,
 } from "../game";
 import { localeSchema, type Language } from "../language";
 import {
@@ -92,6 +93,8 @@ export abstract class CharacterRepository<
   async findStatus(_characterId: string): Promise<CharacterStatus | null> {
     return null;
   }
+
+  readonly skillCategories: SkillCategories = { skill: null, upperSkill: null };
 
   readonly supportsReactions: boolean = false;
 

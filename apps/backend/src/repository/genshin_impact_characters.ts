@@ -7,7 +7,11 @@ import {
 } from "../data/games/genshin_impact";
 import type { GenshinStatus } from "../data/games/genshin_impact";
 import type { SourceStatus } from "../data/games/source";
-import type { CharacterStatus, CharacterStatusUpdate } from "../game";
+import type {
+  CharacterStatus,
+  CharacterStatusUpdate,
+  SkillCategories,
+} from "../game";
 import {
   characters,
   genshinImpactCharacterReactions,
@@ -79,6 +83,11 @@ export class GenshinImpactCharacterRepository extends CharacterRepository<Genshi
         });
     }
   }
+
+  override readonly skillCategories: SkillCategories = {
+    skill: "elemental-skill",
+    upperSkill: "elemental-burst",
+  };
 
   override readonly supportsReactions = true;
 

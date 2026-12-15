@@ -121,6 +121,7 @@ fun CharacterDetailScreen(
                     status = statusState,
                     rarityColor = state.rarityColor,
                     levelSlot = state.levelSlot,
+                    skillCategories = state.skillCategories,
                     maxLevel = state.maxLevel,
                     isMaxLevel = state.isMaxLevel,
                     onReload = viewModel::toggleLevel,

@@ -78,8 +78,8 @@
             ];
             text = ''
               root="$1"
-              export GAMEWIKI_DOCKER_DIR="$root/.docker"
-              mkdir -p "$root/.direnv" "$GAMEWIKI_DOCKER_DIR/d1" "$GAMEWIKI_DOCKER_DIR/r2"
+              export DOCKER_DATA_DIR="$root/.docker"
+              mkdir -p "$root/.direnv" "$DOCKER_DATA_DIR/d1" "$DOCKER_DATA_DIR/r2"
               if ! docker info >/dev/null 2>&1; then
                 ${dockerdStart}/bin/dockerd-start "$root/.direnv/dockerd.pid"
               fi

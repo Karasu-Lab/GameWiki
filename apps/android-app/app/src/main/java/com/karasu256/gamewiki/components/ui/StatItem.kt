@@ -68,10 +68,15 @@ internal fun StatItem(
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                             )
-                            Text(text = stat.diff.toString(), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                text = stat.diff.toString(),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
                         }
                     } else {
-                        SlotNumberText(controller = stat.slot, style = MaterialTheme.typography.bodyLarge)
+                        SlotNumberText(
+                            controller = stat.slot, style = MaterialTheme.typography.bodyLarge
+                        )
                     }
                 }
             }
@@ -97,7 +102,9 @@ private fun NumberField(
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        textStyle = MaterialTheme.typography.bodyLarge.copy(color = color, textAlign = TextAlign.End),
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = color, textAlign = TextAlign.End
+        ),
         cursorBrush = SolidColor(color),
         modifier = modifier,
     )

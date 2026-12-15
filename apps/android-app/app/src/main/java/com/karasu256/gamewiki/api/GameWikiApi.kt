@@ -111,7 +111,12 @@ class GameWikiApi(
             val locales = Resources.getSystem().configuration.locales
             return (0 until locales.size()).joinToString(",") { index ->
                 val tag = locales[index].toLanguageTag()
-                if (index == 0) tag else "$tag;q=${"%.1f".format(java.util.Locale.ROOT, 1.0 - index * 0.1)}"
+                if (index == 0) tag else "$tag;q=${
+                    "%.1f".format(
+                        java.util.Locale.ROOT,
+                        1.0 - index * 0.1
+                    )
+                }"
             }
         }
 

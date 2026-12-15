@@ -74,109 +74,121 @@ fun CharacterEditScreen(
         LocalAttributeInserter provides inserter,
         LocalReactionResolver provides viewModel::resolveReactions,
     ) {
-    Scaffold(
-        modifier = modifier
-            .fillMaxSize()
-            .graphicsLayer { alpha = overlay.alpha }
-            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
-        topBar = {
-            DetailTopBar(
-                hiddenFraction = { overlay.hiddenFraction },
-                title = state.name,
-                onBack = overlay::close,
-                favorite = false,
-                onToggleFavorite = {},
-                onTitleChange = viewModel::setName,
-                showFavorite = false,
-            )
-        },
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            CharacterThumbnail(
-                url = draft.character.thumbnailUrl,
-                contentDescription = state.name,
-                imageLoader = imageLoader,
-                offsetX = state.offsetX.toFloat(),
-                offsetY = state.offsetY.toFloat(),
-                scale = state.scale.toFloat(),
-                onTransform = viewModel::transform,
-                modifier = Modifier.fillMaxSize().padding(16.dp),
-            )
-            Column(modifier = Modifier.align(Alignment.BottomCenter).imePadding()) {
-                CharacterPanel(
-                    modifier = Modifier.weight(1f, fill = false),
-                    character = draft.character,
-                    attribute = draft.attribute,
-                    rarityColor = draft.rarityArgb?.let { Color(it) },
-                    levelSlot = state.levelSlot,
-                    skillCategories = state.skillCategories,
-                    characterName = state.name,
-                    maxLevel = draft.maxLevel,
-                    isMaxLevel = state.isMaxLevel,
-                    onReload = viewModel::toggleLevel,
-                    onSettings = if (state.reactions != null && state.reactionDamageTypes.isNotEmpty()) {
-                        { settingsOpen = !settingsOpen }
-                    } else {
-                        null
-                    },
-                    onEdit = {
-                        viewModel.confirm { result ->
-                            onSaved(result)
-                            overlay.close()
-                        }
-                    },
-                    edit = PanelEdit(
-                        hp = state.hp?.let { EditableValue(it, state.isMaxLevel, viewModel::setHp) },
-                        attack = state.attack?.let {
-                            EditableValue(it, state.isMaxLevel, viewModel::setAttack)
+        Scaffold(
+            modifier = modifier
+                .fillMaxSize()
+                .graphicsLayer { alpha = overlay.alpha }
+                .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
+            topBar = {
+                DetailTopBar(
+                    hiddenFraction = { overlay.hiddenFraction },
+                    title = state.name,
+                    onBack = overlay::close,
+                    favorite = false,
+                    onToggleFavorite = {},
+                    onTitleChange = viewModel::setName,
+                    showFavorite = false,
+                )
+            },
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                CharacterThumbnail(
+                    url = draft.character.thumbnailUrl,
+                    contentDescription = state.name,
+                    imageLoader = imageLoader,
+                    offsetX = state.offsetX.toFloat(),
+                    offsetY = state.offsetY.toFloat(),
+                    scale = state.scale.toFloat(),
+                    onTransform = viewModel::transform,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .imePadding()
+                ) {
+                    CharacterPanel(
+                        modifier = Modifier.weight(1f, fill = false),
+                        character = draft.character,
+                        attribute = draft.attribute,
+                        rarityColor = draft.rarityArgb?.let { Color(it) },
+                        levelSlot = state.levelSlot,
+                        skillCategories = state.skillCategories,
+                        characterName = state.name,
+                        maxLevel = draft.maxLevel,
+                        isMaxLevel = state.isMaxLevel,
+                        onReload = viewModel::toggleLevel,
+                        onSettings = if (state.reactions != null && state.reactionDamageTypes.isNotEmpty()) {
+                            { settingsOpen = !settingsOpen }
+                        } else {
+                            null
                         },
-                        skill = SkillEdit(
-                            name = EditableText(state.skillName, viewModel::setSkillName),
-                            description = EditableText(
-                                state.skillDescription,
-                                viewModel::setSkillDescription,
+                        onEdit = {
+                            viewModel.confirm { result ->
+                                onSaved(result)
+                                overlay.close()
+                            }
+                        },
+                        edit = PanelEdit(
+                            hp = state.hp?.let {
+                                EditableValue(
+                                    it, state.isMaxLevel, viewModel::setHp
+                                )
+                            },
+                            attack = state.attack?.let {
+                                EditableValue(it, state.isMaxLevel, viewModel::setAttack)
+                            },
+                            skill = SkillEdit(
+                                name = EditableText(state.skillName, viewModel::setSkillName),
+                                description = EditableText(
+                                    state.skillDescription,
+                                    viewModel::setSkillDescription,
+                                ),
+                            ),
+                            upperSkill = SkillEdit(
+                                name = EditableText(
+                                    state.upperSkillName, viewModel::setUpperSkillName
+                                ),
+                                description = EditableText(
+                                    state.upperSkillDescription,
+                                    viewModel::setUpperSkillDescription,
+                                ),
+                            ),
+                            specialGauge = SpecialGaugeEdit(
+                                name = EditableText(state.gaugeName, viewModel::setGaugeName),
+                                description = EditableText(
+                                    state.gaugeDescription,
+                                    viewModel::setGaugeDescription,
+                                ),
                             ),
                         ),
-                        upperSkill = SkillEdit(
-                            name = EditableText(state.upperSkillName, viewModel::setUpperSkillName),
-                            description = EditableText(
-                                state.upperSkillDescription,
-                                viewModel::setUpperSkillDescription,
-                            ),
-                        ),
-                        specialGauge = SpecialGaugeEdit(
-                            name = EditableText(state.gaugeName, viewModel::setGaugeName),
-                            description = EditableText(
-                                state.gaugeDescription,
-                                viewModel::setGaugeDescription,
-                            ),
-                        ),
-                    ),
-                )
-                AttributeBar(
-                    gameId = draft.character.game,
-                    attributes = state.attributes,
-                    inserter = inserter,
-                    damageTypes = state.damageTypes,
-                    stats = state.stats,
-                    characterName = state.name,
-                    gaugeLabel = state.gaugeName.ifBlank { stringResource(R.string.special_gauge) },
-                    supportsReactions = state.reactionDamageTypes.isNotEmpty(),
-                    resolveReactions = viewModel::resolveReactions,
-                )
-            }
-            BottomSheet(
-                visible = settingsOpen && state.reactions != null,
-                onDismiss = { settingsOpen = false },
-            ) {
-                ReactionToggles(
-                    reactionIds = state.reactionDamageTypes,
-                    enabled = state.reactions.orEmpty(),
-                    onToggleAll = viewModel::setAllReactions,
-                    onToggle = viewModel::setReaction,
-                )
+                    )
+                    AttributeBar(
+                        gameId = draft.character.game,
+                        attributes = state.attributes,
+                        inserter = inserter,
+                        damageTypes = state.damageTypes,
+                        stats = state.stats,
+                        characterName = state.name,
+                        gaugeLabel = state.gaugeName.ifBlank { stringResource(R.string.special_gauge) },
+                        supportsReactions = state.reactionDamageTypes.isNotEmpty(),
+                        resolveReactions = viewModel::resolveReactions,
+                    )
+                }
+                BottomSheet(
+                    visible = settingsOpen && state.reactions != null,
+                    onDismiss = { settingsOpen = false },
+                ) {
+                    ReactionToggles(
+                        reactionIds = state.reactionDamageTypes,
+                        enabled = state.reactions.orEmpty(),
+                        onToggleAll = viewModel::setAllReactions,
+                        onToggle = viewModel::setReaction,
+                    )
+                }
             }
         }
-    }
     }
 }

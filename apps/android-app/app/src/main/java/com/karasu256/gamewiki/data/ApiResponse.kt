@@ -22,6 +22,9 @@ data class Paginated<T>(
 
 @Serializable
 enum class Locale(val tag: String) {
-    @SerialName("en-us") EN_US("en-us"),
-    @SerialName("ja-jp") JA_JP("ja-jp"),
+    @SerialName("en-us")
+    EN_US("en-us"),
+
+    @SerialName("ja-jp")
+    JA_JP("ja-jp"),
 }

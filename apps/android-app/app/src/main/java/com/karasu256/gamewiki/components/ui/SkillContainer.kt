@@ -35,9 +35,10 @@ internal fun SkillContainer(
     modifier: Modifier = Modifier,
     descriptionLines: Int = 2,
 ) {
-    val nameStyle = MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.onSurface)
-    val descriptionStyle = MaterialTheme.typography.bodyMedium
-        .copy(color = MaterialTheme.colorScheme.onSurface)
+    val nameStyle =
+        MaterialTheme.typography.labelLarge.copy(color = MaterialTheme.colorScheme.onSurface)
+    val descriptionStyle =
+        MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface)
     var held by remember { mutableStateOf(false) }
     var containerWidth by remember { mutableStateOf(0) }
     Box(

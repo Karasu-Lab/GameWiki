@@ -10,9 +10,11 @@ fun skillCategoryLabel(id: String?): String? =
     SkillCategory.of(id)?.let { stringResource(it.labelRes) }
 
 enum class SkillCategory(val id: String, @StringRes val labelRes: Int) {
-    ElementalSkill("elemental-skill", R.string.skill_category_elemental_skill),
-    ElementalBurst("elemental-burst", R.string.skill_category_elemental_burst),
-    ;
+    ElementalSkill(
+        "elemental-skill",
+        R.string.skill_category_elemental_skill
+    ),
+    ElementalBurst("elemental-burst", R.string.skill_category_elemental_burst), ;
 
     companion object {
         fun of(id: String?): SkillCategory? = entries.firstOrNull { it.id == id }

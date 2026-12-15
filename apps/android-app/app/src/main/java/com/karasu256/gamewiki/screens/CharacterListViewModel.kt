@@ -138,11 +138,9 @@ class CharacterListViewModel(application: Application) : AndroidViewModel(applic
 
     private suspend fun fetchPage(game: String?): Pair<List<Character>, Map<String, Attribute>> {
         val characters = repository.getCharacters(game = game, page = nextPage, pageSize = 10).items
-        val attributes = characters
-            .map { it.game }
-            .distinct()
-            .flatMap { attributeRepository.getAttributes(it) }
-            .associateBy { it.id }
+        val attributes =
+            characters.map { it.game }.distinct().flatMap { attributeRepository.getAttributes(it) }
+                .associateBy { it.id }
         return characters to attributes
     }
 }

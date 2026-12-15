@@ -52,7 +52,6 @@ import com.karasu256.gamewiki.data.Attribute
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AttributeBar(
     gameId: String,
@@ -72,16 +71,15 @@ fun AttributeBar(
     val scope = rememberCoroutineScope()
     val normalizedExtra = extra.takeIf { it.isNotEmpty() }?.let(::normalizedPercent)
     val damagePercent = percent.takeIf { it.isNotEmpty() }?.let(::normalizedPercent)
-    val damageEnabled = (percent.isEmpty() || damagePercent != null) &&
-        (extra.isEmpty() || normalizedExtra != null)
+    val damageEnabled =
+        (percent.isEmpty() || damagePercent != null) && (extra.isEmpty() || normalizedExtra != null)
     val insertDamage = { type: DamageType ->
         inserter.insert(RichTextFormat.damageToken(type, damagePercent, normalizedExtra))
     }
     val reactionCandidates = suspend {
         val attributeIds = inserter.adjacentAttributeIds()
         if (attributeIds.size >= 2) {
-            resolveReactions(attributeIds)
-                .mapNotNull { id -> DamageType.entries.firstOrNull { it.richTextId == id } }
+            resolveReactions(attributeIds).mapNotNull { id -> DamageType.entries.firstOrNull { it.richTextId == id } }
         } else {
             emptyList()
         }
@@ -110,7 +108,9 @@ fun AttributeBar(
             Column {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 12.dp),
-                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
                 ) {
                     items(attributes, key = { it.id }) { attribute ->
                         IconButton(
@@ -133,10 +133,7 @@ fun AttributeBar(
                                         val candidates = reactionCandidates()
                                         if (candidates.isNotEmpty()) {
                                             insertDamage(candidates.first())
-                                        } else if (
-                                            inserter.adjacentAttributeIds().size < 3 &&
-                                            inserter.endsWithAttribute()
-                                        ) {
+                                        } else if (inserter.adjacentAttributeIds().size < 3 && inserter.endsWithAttribute()) {
                                             inserter.insert(RichTextFormat.combineToken())
                                         }
                                     }
@@ -151,13 +148,17 @@ fun AttributeBar(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .padding(horizontal = 12.dp),
                 ) {
                     val textColor = MaterialTheme.colorScheme.onSurface
                     BasicTextField(
                         value = percent,
                         onValueChange = { input ->
-                            percent = input.filter { it.isDigit() || it == '.' }.take(maxInputLength)
+                            percent =
+                                input.filter { it.isDigit() || it == '.' }.take(maxInputLength)
                         },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -168,7 +169,9 @@ fun AttributeBar(
                         cursorBrush = SolidColor(textColor),
                         modifier = Modifier
                             .width(72.dp)
-                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                            .border(
+                                1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)
+                            )
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                             .onFocusChanged { inserter.barFocused = it.isFocused },
                     )
@@ -198,15 +201,16 @@ fun AttributeBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp),
-                    modifier = Modifier.fillMaxWidth().height(44.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp),
                 ) {
                     item {
                         val textColor = MaterialTheme.colorScheme.onSurface
                         BasicTextField(
                             value = extra,
                             onValueChange = { input ->
-                                extra = input
-                                    .filter { it.isDigit() || it == '.' || it == '-' }
+                                extra = input.filter { it.isDigit() || it == '.' || it == '-' }
                                     .take(maxInputLength)
                             },
                             singleLine = true,
@@ -230,7 +234,11 @@ fun AttributeBar(
                             },
                             modifier = Modifier
                                 .width(88.dp)
-                                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline,
+                                    RoundedCornerShape(8.dp)
+                                )
                                 .padding(horizontal = 8.dp, vertical = 6.dp)
                                 .onFocusChanged { inserter.barFocused = it.isFocused },
                         )
@@ -246,13 +254,14 @@ fun AttributeBar(
                             onClick = { insertDamage(type) },
                         ) {
                             Text(
-                                text = stringResource(type.labelRes) +
-                                    stringResource(R.string.damage_suffix),
+                                text = stringResource(type.labelRes) + stringResource(R.string.damage_suffix),
                             )
                         }
                     }
                 }
-                SubjectBar(characterName = characterName, gaugeLabel = gaugeLabel, inserter = inserter)
+                SubjectBar(
+                    characterName = characterName, gaugeLabel = gaugeLabel, inserter = inserter
+                )
                 if (stats.isNotEmpty()) {
                     StatBar(stats = stats, inserter = inserter)
                 }

@@ -52,7 +52,7 @@ fun rememberFadeOverlay(onClose: () -> Unit): FadeOverlayState {
         try {
             progress.collect { state.leaving.snapTo(it.progress) }
             state.close()
-        } catch (cancelled: CancellationException) {
+        } catch (_: CancellationException) {
             scope.launch { state.leaving.animateTo(0f, tween(150)) }
         }
     }

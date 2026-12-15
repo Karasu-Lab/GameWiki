@@ -1,13 +1,13 @@
 package com.karasu256.gamewiki.screens
 
-import androidx.lifecycle.ViewModel
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.karasu256.gamewiki.components.ui.SlotNumberController
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
 import com.karasu256.gamewiki.data.CharacterDraft
 import com.karasu256.gamewiki.data.SkillCategories
-import com.karasu256.gamewiki.components.ui.SlotNumberController
 import com.karasu256.gamewiki.repository.AttributeRepository
 import com.karasu256.gamewiki.repository.CharacterRepository
 import com.karasu256.gamewiki.repository.FavoriteRepository
@@ -32,7 +32,7 @@ data class CharacterDetailUiState(
     val levelSlot: SlotNumberController? = null,
     val skillCategories: SkillCategories = SkillCategories(),
 ) {
-    val isMaxLevel: Boolean get() = defaultMaxLevel > minLevel && level >= defaultMaxLevel
+    val isMaxLevel: Boolean get() = defaultMaxLevel in (minLevel + 1)..level
     val isMinLevel: Boolean get() = level <= minLevel
 }
 
@@ -103,7 +103,8 @@ class CharacterDetailViewModel(
         viewModelScope.launch {
             try {
                 attributeRepository.clearCache()
-                val character = repository.getCharacter(_uiState.value.character.id, forceRefresh = true)
+                val character =
+                    repository.getCharacter(_uiState.value.character.id, forceRefresh = true)
                 val attribute = attributeRepository.getAttributes(character.game)
                     .firstOrNull { it.id == character.attributeId }
                 _uiState.update { it.copy(character = character, attribute = attribute) }

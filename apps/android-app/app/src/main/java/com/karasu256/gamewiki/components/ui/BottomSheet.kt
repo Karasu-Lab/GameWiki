@@ -59,7 +59,9 @@ fun BottomSheet(
             ) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp),
+                    modifier = Modifier.padding(
+                        start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp
+                    ),
                 ) {
                     Box(
                         modifier = Modifier
@@ -67,7 +69,11 @@ fun BottomSheet(
                             .height(4.dp)
                             .background(MaterialTheme.colorScheme.outlineVariant, CircleShape),
                     )
-                    Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp), content = content)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp), content = content
+                    )
                 }
             }
         }

@@ -63,7 +63,9 @@ internal fun PanelActionButtons(
                 )
             }
         }
-        FilledIconButton(onClick = onEdit, colors = secondary, modifier = Modifier.size(buttonSize)) {
+        FilledIconButton(
+            onClick = onEdit, colors = secondary, modifier = Modifier.size(buttonSize)
+        ) {
             if (editing) {
                 Icon(
                     imageVector = Icons.Filled.Check,

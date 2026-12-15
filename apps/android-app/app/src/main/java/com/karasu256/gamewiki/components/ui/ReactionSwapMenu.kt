@@ -13,7 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 
-val LocalReactionResolver = compositionLocalOf<suspend (List<String>) -> List<String>> { { emptyList() } }
+val LocalReactionResolver =
+    compositionLocalOf<suspend (List<String>) -> List<String>> { { emptyList() } }
 
 data class ReactionSwap(
     val token: RichToken,
@@ -32,15 +33,17 @@ internal fun rememberReactionSwap(field: TextFieldValue, tokens: List<RichToken>
         } ?: return@LaunchedEffect
         val attributeIds = RichTextFormat.adjacentAttributeIds(field.text.substring(0, token.start))
         if (attributeIds.size < 2) return@LaunchedEffect
-        val options = resolve(attributeIds)
-            .mapNotNull { id -> DamageType.entries.firstOrNull { it.richTextId == id } }
-            .filter { it != token.damageType }
+        val options =
+            resolve(attributeIds).mapNotNull { id -> DamageType.entries.firstOrNull { it.richTextId == id } }
+                .filter { it != token.damageType }
         if (options.isNotEmpty()) swap = ReactionSwap(token, options)
     }
     return swap
 }
 
-internal fun swapReactionToken(field: TextFieldValue, token: RichToken, type: DamageType): TextFieldValue {
+internal fun swapReactionToken(
+    field: TextFieldValue, token: RichToken, type: DamageType
+): TextFieldValue {
     val replacement = "<${type.richTextId}-${token.value}>"
     return TextFieldValue(
         text = field.text.replaceRange(token.start, token.end, replacement),

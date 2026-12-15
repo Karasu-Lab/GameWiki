@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.updateAndGet
+import androidx.core.content.edit
 
 class FavoriteRepository private constructor(
     private val preferences: SharedPreferences,
@@ -19,7 +20,7 @@ class FavoriteRepository private constructor(
         val updated = _favorites.updateAndGet { ids ->
             if (characterId in ids) ids - characterId else ids + characterId
         }
-        preferences.edit().putStringSet(KEY_FAVORITES, updated).apply()
+        preferences.edit { putStringSet(KEY_FAVORITES, updated) }
     }
 
     companion object {
@@ -29,12 +30,13 @@ class FavoriteRepository private constructor(
         @Volatile
         private var instance: FavoriteRepository? = null
 
-        fun of(context: Context): FavoriteRepository =
-            instance ?: synchronized(this) {
-                instance ?: FavoriteRepository(
-                    context.applicationContext
-                        .getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE),
-                ).also { instance = it }
-            }
+        fun of(context: Context): FavoriteRepository = instance ?: synchronized(this) {
+            instance ?: FavoriteRepository(
+                context.applicationContext.getSharedPreferences(
+                        PREFERENCES_NAME,
+                        Context.MODE_PRIVATE
+                    ),
+            ).also { instance = it }
+        }
     }
 }

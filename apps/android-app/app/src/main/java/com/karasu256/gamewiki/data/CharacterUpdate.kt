@@ -54,6 +54,5 @@ data class CharacterUpdate(
     val status: StatusUpdate? = null,
 ) {
     val isEmpty: Boolean
-        get() = name == null && skill == null && upperSkill == null && specialGauge == null &&
-            reactions == null && thumbnail == null && status == null
+        get() = name == null && skill == null && upperSkill == null && specialGauge == null && reactions == null && thumbnail == null && status == null
 }

@@ -22,7 +22,10 @@ fun SubjectBar(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = modifier.fillMaxWidth().height(44.dp).padding(horizontal = 12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .padding(horizontal = 12.dp),
     ) {
         TextButton(onClick = { inserter.insert(RichTextFormat.characterNameToken()) }) {
             Text(text = characterName, maxLines = 1)

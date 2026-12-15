@@ -58,9 +58,7 @@ fun CharacterThumbnail(
         contentAlignment = Alignment.Center,
     ) {
         AsyncImage(
-            model = ImageRequest.Builder(LocalPlatformContext.current)
-                .data(url)
-                .size(Size.ORIGINAL)
+            model = ImageRequest.Builder(LocalPlatformContext.current).data(url).size(Size.ORIGINAL)
                 .build(),
             imageLoader = imageLoader,
             contentDescription = contentDescription,

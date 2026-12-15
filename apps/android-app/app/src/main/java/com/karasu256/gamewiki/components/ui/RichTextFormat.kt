@@ -4,28 +4,50 @@ import androidx.compose.ui.graphics.Color
 import com.karasu256.gamewiki.R
 
 enum class PercentType(val richTextId: String, val sign: String, val color: Color) {
-    Buff("percent-buff", "+", Color(0xFF34C759)),
-    Debuff("percent-debuff", "-", Color(0xFFFF453A)),
+    Buff("percent-buff", "+", Color(0xFF34C759)), Debuff("percent-debuff", "-", Color(0xFFFF453A)),
 }
 
 enum class DamageType(val richTextId: String, val labelRes: Int) {
-    Area("damage-area", R.string.damage_area),
-    Wide("damage-wide", R.string.damage_wide),
-    Local("damage-local", R.string.damage_local),
-    Homing("damage-homing", R.string.damage_homing),
-    Vaporize("damage-vaporize", R.string.damage_vaporize),
-    Melt("damage-melt", R.string.damage_melt),
-    Swirl("damage-swirl", R.string.damage_swirl),
-    Crystallize("damage-crystallize", R.string.damage_crystallize),
-    Bloom("damage-bloom", R.string.damage_bloom),
-    Burgeon("damage-burgeon", R.string.damage_burgeon),
-    Hyperbloom("damage-hyperbloom", R.string.damage_hyperbloom),
-    Spread("damage-spread", R.string.damage_spread),
-    Burning("damage-burning", R.string.damage_burning),
-    Frozen("damage-frozen", R.string.damage_frozen),
-    LunarBloom("damage-lunar-bloom", R.string.damage_lunar_bloom),
-    LunarCharged("damage-lunar-charged", R.string.damage_lunar_charged),
-    LunarCrystallize("damage-lunar-crystallize", R.string.damage_lunar_crystallize),
+    Area("damage-area", R.string.damage_area), Wide(
+        "damage-wide",
+        R.string.damage_wide
+    ),
+    Local("damage-local", R.string.damage_local), Homing(
+        "damage-homing",
+        R.string.damage_homing
+    ),
+    Vaporize("damage-vaporize", R.string.damage_vaporize), Melt(
+        "damage-melt",
+        R.string.damage_melt
+    ),
+    Swirl("damage-swirl", R.string.damage_swirl), Crystallize(
+        "damage-crystallize",
+        R.string.damage_crystallize
+    ),
+    Bloom("damage-bloom", R.string.damage_bloom), Burgeon(
+        "damage-burgeon",
+        R.string.damage_burgeon
+    ),
+    Hyperbloom("damage-hyperbloom", R.string.damage_hyperbloom), Spread(
+        "damage-spread",
+        R.string.damage_spread
+    ),
+    Burning("damage-burning", R.string.damage_burning), Frozen(
+        "damage-frozen",
+        R.string.damage_frozen
+    ),
+    LunarBloom(
+        "damage-lunar-bloom",
+        R.string.damage_lunar_bloom
+    ),
+    LunarCharged(
+        "damage-lunar-charged",
+        R.string.damage_lunar_charged
+    ),
+    LunarCrystallize(
+        "damage-lunar-crystallize",
+        R.string.damage_lunar_crystallize
+    ),
     StarElectro("damage-star-electro", R.string.damage_star_electro),
 }
 
@@ -55,11 +77,13 @@ data class RichToken(
 }
 
 object RichTextFormat {
-    private val richTextIds =
-        (listOf("attribute", "combine", "stat", "gauge", "character") +
-            PercentType.entries.map { it.richTextId } +
-            DamageType.entries.map { it.richTextId })
-            .sortedByDescending { it.length }
+    private val richTextIds = (listOf(
+        "attribute",
+        "combine",
+        "stat",
+        "gauge",
+        "character"
+    ) + PercentType.entries.map { it.richTextId } + DamageType.entries.map { it.richTextId }).sortedByDescending { it.length }
     private val pattern = Regex("<(${richTextIds.joinToString("|")})-([a-z0-9.,-]*)>")
     private val attributeValue = Regex("[a-z0-9]+")
     private val damageValue = Regex("(\\d+(\\.\\d+)?)?(,-?\\d+(\\.\\d+)?)?")
@@ -79,11 +103,11 @@ object RichTextFormat {
     fun damageToken(type: DamageType, percent: String?, extra: String?) =
         "<${type.richTextId}-${percent.orEmpty()}${extra?.let { ",$it" }.orEmpty()}>"
 
-    fun tokens(text: String): List<RichToken> =
-        pattern.findAll(text)
-            .map { RichToken(it.range.first, it.range.last + 1, it.groupValues[1], it.groupValues[2]) }
-            .filter { isValid(it) }
-            .toList()
+    fun tokens(text: String): List<RichToken> = pattern.findAll(text).map {
+            RichToken(
+                it.range.first, it.range.last + 1, it.groupValues[1], it.groupValues[2]
+            )
+        }.filter { isValid(it) }.toList()
 
     private fun isValid(token: RichToken): Boolean = when {
         token.attributeId != null -> attributeValue.matches(token.value)
@@ -111,7 +135,6 @@ object RichTextFormat {
         return ids
     }
 
-    fun endsWithAttribute(textBeforeCursor: String): Boolean =
-        tokens(textBeforeCursor).lastOrNull()
-            ?.let { it.end == textBeforeCursor.length && it.attributeId != null } == true
+    fun endsWithAttribute(textBeforeCursor: String): Boolean = tokens(textBeforeCursor).lastOrNull()
+        ?.let { it.end == textBeforeCursor.length && it.attributeId != null } == true
 }

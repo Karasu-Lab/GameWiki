@@ -24,7 +24,9 @@ fun StatBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         contentPadding = PaddingValues(horizontal = 12.dp),
-        modifier = modifier.fillMaxWidth().height(44.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(44.dp),
     ) {
         items(stats.mapNotNull(StatType::of), key = { it.id }) { type ->
             TextButton(onClick = { inserter.insert(RichTextFormat.statToken(type)) }) {

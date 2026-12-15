@@ -1,7 +1,6 @@
 package com.karasu256.gamewiki.components.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -9,13 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,12 +24,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.compose.asPainter
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
 import com.karasu256.gamewiki.images.ImageRepository
-import com.karasu256.gamewiki.repository.AttributeIconRepository
-import coil3.Image as CoilImage
 
 @Composable
 fun CharacterIcon(
@@ -62,9 +55,7 @@ fun CharacterIcon(
                 if (onLongClick == null) {
                     Modifier
                 } else {
-                    Modifier
-                        .clip(shape)
-                        .combinedClickable(onClick = {}, onLongClick = onLongClick)
+                    Modifier.clip(shape).combinedClickable(onClick = {}, onLongClick = onLongClick)
                 },
             ),
     ) {

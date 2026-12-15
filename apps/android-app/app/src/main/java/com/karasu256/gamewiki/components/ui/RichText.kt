@@ -37,8 +37,8 @@ fun rememberRichTextEnv(gameId: String): RichTextEnv {
     val combineLabel = stringResource(R.string.combine_plus)
     val statLabels = StatType.entries.associateWith { stringResource(it.labelRes) }
     val subjects = LocalRichTextSubjects.current
-    val gaugeLabel = subjects.gaugeName?.takeIf { it.isNotBlank() }
-        ?: stringResource(R.string.special_gauge)
+    val gaugeLabel =
+        subjects.gaugeName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.special_gauge)
     val characterName = subjects.characterName.orEmpty()
     return remember(labels, colors, combineLabel, statLabels, gaugeLabel, characterName) {
         RichTextEnv(labels, colors, combineLabel, statLabels, gaugeLabel, characterName)
@@ -65,8 +65,10 @@ fun RichText(
                 append(source.substring(cursor, token.start))
                 val display = displays[index]
                 when {
-                    display == null ->
-                        appendInlineContent(source.substring(token.start, token.end), env.iconPlaceholder)
+                    display == null -> appendInlineContent(
+                        source.substring(token.start, token.end), env.iconPlaceholder
+                    )
+
                     display.color == null -> append(display.text)
                     else -> withStyle(SpanStyle(color = display.color)) { append(display.text) }
                 }

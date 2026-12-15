@@ -22,8 +22,7 @@ fun RichToken.display(env: RichTextEnv, previous: RichToken?): TokenDisplay? {
     percentType?.let { return TokenDisplay("${it.sign}$value%", it.color) }
     damageType?.let { type ->
         val extra = damageExtra?.let { if (it.startsWith("-")) it else "+$it" }.orEmpty()
-        val color = previous
-            ?.takeIf { it.end == start && it.attributeId != null }
+        val color = previous?.takeIf { it.end == start && it.attributeId != null }
             ?.let { env.attributeColors[it.value] }
         val percent = damagePercent?.let { "$it%" }.orEmpty()
         return TokenDisplay("${env.damageLabels[type].orEmpty()}$percent$extra", color)

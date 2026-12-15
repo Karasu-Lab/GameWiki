@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.karasu256.gamewiki.R
 
 @Composable
@@ -33,6 +34,7 @@ internal fun PanelActionButtons(
     buttonSize: Dp,
     margin: Dp,
     modifier: Modifier = Modifier,
+    endPadding: Dp = 12.dp,
 ) {
     val bottomGap = with(LocalDensity.current) { margin.roundToPx() }
     val secondary = IconButtonDefaults.filledIconButtonColors(
@@ -43,7 +45,7 @@ internal fun PanelActionButtons(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(margin, Alignment.Bottom),
         modifier = modifier
-            .padding(end = DetailTopBarEndPadding + (FavoriteButtonSize - buttonSize) / 2)
+            .padding(end = endPadding + (FavoriteButtonSize - buttonSize) / 2)
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
                 layout(placeable.width, 0) {

@@ -12,8 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-val DetailTopBarEndPadding: Dp = 12.dp
-
 @Composable
 fun DetailTopBar(
     hiddenFraction: () -> Float,
@@ -25,7 +23,7 @@ fun DetailTopBar(
     onTitleChange: ((String) -> Unit)? = null,
     showFavorite: Boolean = true,
     topPadding: Dp = 8.dp,
-    endPadding: Dp = DetailTopBarEndPadding,
+    endPadding: Dp = 12.dp,
     spacing: Dp = 12.dp,
 ) {
     Row(

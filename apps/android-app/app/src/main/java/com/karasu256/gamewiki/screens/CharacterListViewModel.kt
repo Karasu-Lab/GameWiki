@@ -67,7 +67,6 @@ class CharacterListViewModel(application: Application) : AndroidViewModel(applic
         refresh()
     }
 
-    /** The single entry point for every load: startup, game switching and pull-to-refresh. */
     fun refresh() {
         loadJob?.cancel()
         gameRepository.clearCache()

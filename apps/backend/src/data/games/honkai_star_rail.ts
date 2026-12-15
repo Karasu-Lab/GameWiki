@@ -145,6 +145,82 @@ const ascensionSnapshotSchema = z.record(
   z.tuple([ascensionStageSchema, ascensionStageSchema]),
 );
 
+const traceSnapshotSchema = z.record(
+  z.string(),
+  z.record(z.string(), z.object({ desc: z.string() })),
+);
+
+const statusSnapshotSchema = z.object({
+  ascension: ascensionSnapshotSchema,
+  traces: traceSnapshotSchema,
+});
+
+export const honkaiStarRailSpecialStats = [
+  { id: "crit-rate", column: "critRate", label: "CRIT Rate", base: 5 },
+  { id: "crit-damage", column: "critDamage", label: "CRIT DMG", base: 50 },
+  {
+    id: "attribute-damage-bonus",
+    column: "attributeDamageBonus",
+    label: "(?:Physical|Fire|Ice|Lightning|Wind|Quantum|Imaginary) DMG",
+    base: 0,
+  },
+  {
+    id: "break-effect",
+    column: "breakEffect",
+    label: "Break Effect",
+    base: 0,
+  },
+  { id: "elation", column: "elation", label: "Elation", base: 0 },
+  {
+    id: "outgoing-healing",
+    column: "outgoingHealing",
+    label: "Outgoing Healing",
+    base: 0,
+  },
+  {
+    id: "energy-regeneration-rate",
+    column: "energyRegenerationRate",
+    label: "Energy Regeneration Rate",
+    base: 100,
+  },
+  {
+    id: "effect-hit-rate",
+    column: "effectHitRate",
+    label: "Effect Hit Rate",
+    base: 0,
+  },
+  {
+    id: "effect-resistance",
+    column: "effectResistance",
+    label: "Effect RES",
+    base: 0,
+  },
+] as const;
+
+type SpecialColumn = (typeof honkaiStarRailSpecialStats)[number]["column"];
+
+const textOf = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const traceBonus = (descriptions: string[], label: string) => {
+  const patterns = [
+    new RegExp(`^(?:\\S+'s )?${label} [Ii]ncreases?(?: by)? ([\\d.]+)%?\\.?$`),
+    new RegExp(`^Increases ${label} by ([\\d.]+)%?\\.?$`),
+  ];
+  return descriptions.reduce((total, description) => {
+    const value = patterns
+      .map((pattern) => description.match(pattern)?.[1])
+      .find((value) => value !== undefined);
+    return total + Number(value ?? 0);
+  }, 0);
+};
+
+const rounded = (value: number) => Math.round(value * 10) / 10;
+
 const statValue = (value: string) =>
   z
     .number()
@@ -154,7 +230,13 @@ const statValue = (value: string) =>
 
 type Entry = z.infer<typeof entrySchema>;
 
-export interface HonkaiStarRailStatus extends SourceStatus {
+export interface HonkaiStarRailStatus
+  extends
+    SourceStatus,
+    Record<
+      `${SpecialColumn}AtMinLevel` | `${SpecialColumn}AtMaxLevel`,
+      number
+    > {
   hpAtMinLevel: number;
   hpAtMaxLevel: number;
   attackAtMinLevel: number;
@@ -217,8 +299,25 @@ export class HonkaiStarRailSource extends CharacterSource {
   }
 
   override parseStatuses(snapshot: unknown): HonkaiStarRailStatus[] {
-    return Object.entries(ascensionSnapshotSchema.parse(snapshot)).map(
-      ([externalId, [first, last]]) => ({
+    const { ascension, traces } = statusSnapshotSchema.parse(snapshot);
+    return Object.entries(ascension).map(([externalId, [first, last]]) => {
+      const descriptions = Object.values(traces[externalId] ?? {}).map(
+        ({ desc }) => textOf(desc),
+      );
+      const special = Object.fromEntries(
+        honkaiStarRailSpecialStats.flatMap(({ column, label, base }) => [
+          [`${column}AtMinLevel`, base],
+          [
+            `${column}AtMaxLevel`,
+            rounded(base + traceBonus(descriptions, label)),
+          ],
+        ]),
+      ) as Record<
+        `${SpecialColumn}AtMinLevel` | `${SpecialColumn}AtMaxLevel`,
+        number
+      >;
+      return {
+        ...special,
         externalId,
         hpAtMinLevel: statValue(first[0][1]),
         hpAtMaxLevel: statValue(last[0][1]),
@@ -227,9 +326,10 @@ export class HonkaiStarRailSource extends CharacterSource {
         defenseAtMinLevel: statValue(first[2][1]),
         defenseAtMaxLevel: statValue(last[2][1]),
         speedAtMinLevel: statValue(first[3][1]),
-        speedAtMaxLevel: statValue(last[3][1]),
-      }),
-    );
+        speedAtMaxLevel:
+          statValue(last[3][1]) + traceBonus(descriptions, "SPD"),
+      };
+    });
   }
 
   parseSnapshots(

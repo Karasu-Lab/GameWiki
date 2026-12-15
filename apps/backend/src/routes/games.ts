@@ -1,7 +1,7 @@
 import { Elysia, NotFoundError } from "elysia";
 import { z } from "zod";
 import type { CharacterSource } from "../data/games/source";
-import { gameSchema } from "../game";
+import { gameSchema, statUnits } from "../game";
 import type { AttributeRepository } from "../repository/attributes";
 import type { CharacterRepository } from "../repository/characters";
 import type { GameRepository } from "../repository/games";
@@ -32,7 +32,9 @@ export const games = (
             {
               ...row,
               ...source.characterLevels,
-              stats: stats.find(({ game }) => game === row.id)?.statIds ?? [],
+              stats: (
+                stats.find(({ game }) => game === row.id)?.statIds ?? []
+              ).map((id) => ({ id, unit: statUnits[id] })),
               skillCategories: characterRepositories.find(
                 ({ game }) => game === row.id,
               )?.skillCategories ?? { skill: null, upperSkill: null },

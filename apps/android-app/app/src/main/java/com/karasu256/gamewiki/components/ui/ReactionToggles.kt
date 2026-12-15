@@ -16,8 +16,10 @@ import androidx.compose.ui.unit.dp
 import com.karasu256.gamewiki.R
 
 enum class ReactionAbility(val id: String, val labelRes: Int) {
-    Lunar("damage-lunar", R.string.damage_lunar),
-    StarElectro("damage-star-electro", R.string.damage_star_electro),
+    Lunar("damage-lunar", R.string.damage_lunar), StarElectro(
+        "damage-star-electro",
+        R.string.damage_star_electro
+    ),
 }
 
 @Composable

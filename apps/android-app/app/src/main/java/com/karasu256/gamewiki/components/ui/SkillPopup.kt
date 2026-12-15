@@ -44,7 +44,9 @@ internal fun SkillPopup(
     Popup(popupPositionProvider = positionProvider) {
         AnimatedVisibility(
             visibleState = visible,
-            enter = fadeIn() + scaleIn(initialScale = 0.85f, transformOrigin = TransformOrigin(0.5f, 1f)),
+            enter = fadeIn() + scaleIn(
+                initialScale = 0.85f, transformOrigin = TransformOrigin(0.5f, 1f)
+            ),
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -58,7 +60,12 @@ internal fun SkillPopup(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 ) {
                     SkillHeader(category = category, style = nameStyle) { headerModifier ->
-                        RichText(text = name, gameId = gameId, style = nameStyle, modifier = headerModifier)
+                        RichText(
+                            text = name,
+                            gameId = gameId,
+                            style = nameStyle,
+                            modifier = headerModifier
+                        )
                     }
                     RichText(text = description, gameId = gameId, style = descriptionStyle)
                 }
@@ -74,8 +81,10 @@ private class AboveAnchorPositionProvider(private val gap: Int) : PopupPositionP
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize,
     ): IntOffset {
-        val x = (anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2)
-            .coerceIn(0, maxOf(0, windowSize.width - popupContentSize.width))
+        val x = (anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2).coerceIn(
+                0,
+                maxOf(0, windowSize.width - popupContentSize.width)
+            )
         val y = (anchorBounds.top - popupContentSize.height - gap).coerceAtLeast(0)
         return IntOffset(x, y)
     }

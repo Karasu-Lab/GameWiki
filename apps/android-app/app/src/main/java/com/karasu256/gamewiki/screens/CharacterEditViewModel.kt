@@ -6,16 +6,16 @@ import com.karasu256.gamewiki.components.ui.SlotNumberController
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
 import com.karasu256.gamewiki.data.CharacterDraft
-import com.karasu256.gamewiki.data.SkillCategories
 import com.karasu256.gamewiki.data.CharacterStatus
 import com.karasu256.gamewiki.data.CharacterUpdate
+import com.karasu256.gamewiki.data.SkillCategories
 import com.karasu256.gamewiki.data.SkillUpdate
 import com.karasu256.gamewiki.data.SpecialGaugeUpdate
 import com.karasu256.gamewiki.data.StatValue
 import com.karasu256.gamewiki.data.StatValueUpdate
 import com.karasu256.gamewiki.data.StatusUpdate
-import com.karasu256.gamewiki.data.copyBySerialization
 import com.karasu256.gamewiki.data.ThumbnailUpdate
+import com.karasu256.gamewiki.data.copyBySerialization
 import com.karasu256.gamewiki.repository.AttributeRepository
 import com.karasu256.gamewiki.repository.CharacterRepository
 import com.karasu256.gamewiki.repository.GameRepository
@@ -94,14 +94,17 @@ class CharacterEditViewModel(
 
     init {
         viewModelScope.launch {
-            runCatching { attributeRepository.getAttributes(original.game) }
-                .onSuccess { attributes -> _uiState.update { it.copy(attributes = attributes) } }
+            runCatching { attributeRepository.getAttributes(original.game) }.onSuccess { attributes ->
+                    _uiState.update {
+                        it.copy(
+                            attributes = attributes
+                        )
+                    }
+                }
         }
         viewModelScope.launch {
-            runCatching { gameRepository.getGames() }
-                .getOrNull()
-                ?.firstOrNull { it.id == original.game }
-                ?.let { game ->
+            runCatching { gameRepository.getGames() }.getOrNull()
+                ?.firstOrNull { it.id == original.game }?.let { game ->
                     _uiState.update {
                         it.copy(
                             damageTypes = game.damageTypes,
@@ -127,9 +130,9 @@ class CharacterEditViewModel(
     }
 
     suspend fun resolveReactions(attributeIds: List<String>): List<String> =
-        runCatching { gameRepository.getReactions(original.game, attributeIds) }
-            .getOrDefault(emptyList())
-            .filter { it.ability == null || it.ability in _uiState.value.reactions.orEmpty() }
+        runCatching { gameRepository.getReactions(original.game, attributeIds) }.getOrDefault(
+                emptyList()
+            ).filter { it.ability == null || it.ability in _uiState.value.reactions.orEmpty() }
             .map { it.richTextId }
 
     fun setName(name: String) = _uiState.update { it.copy(name = name) }
@@ -152,7 +155,13 @@ class CharacterEditViewModel(
     }
 
     fun setAttack(value: Int) = _uiState.update { state ->
-        state.copy(status = state.status?.let { it.copy(attack = it.attack.with(state.isMaxLevel, value)) })
+        state.copy(status = state.status?.let {
+            it.copy(
+                attack = it.attack.with(
+                    state.isMaxLevel, value
+                )
+            )
+        })
     }
 
     fun toggleLevel() {
@@ -209,20 +218,20 @@ class CharacterEditViewModel(
         )
         return CharacterUpdate(
             name = state.name.trim().takeIf { it.isNotEmpty() && it != originalName },
-            reactions = state.reactions?.takeIf { it.toSet() != original.reactions.orEmpty().toSet() },
+            reactions = state.reactions?.takeIf {
+                it.toSet() != original.reactions.orEmpty().toSet()
+            },
             skill = SkillUpdate(
                 name = state.skillName.takeIf { it != original.skillName.orEmpty() },
                 description = state.skillDescription.takeIf { it != original.skillDescription.orEmpty() },
             ).takeUnless { it.isEmpty },
             upperSkill = SkillUpdate(
                 name = state.upperSkillName.takeIf { it != original.upperSkillName.orEmpty() },
-                description = state.upperSkillDescription
-                    .takeIf { it != original.upperSkillDescription.orEmpty() },
+                description = state.upperSkillDescription.takeIf { it != original.upperSkillDescription.orEmpty() },
             ).takeUnless { it.isEmpty },
             specialGauge = SpecialGaugeUpdate(
                 name = state.gaugeName.takeIf { it != original.specialGauge?.name.orEmpty() },
-                description = state.gaugeDescription
-                    .takeIf { it != original.specialGauge?.description.orEmpty() },
+                description = state.gaugeDescription.takeIf { it != original.specialGauge?.description.orEmpty() },
             ).takeUnless { it.isEmpty },
             thumbnail = thumbnail.takeUnless { it.isEmpty },
             status = status.takeUnless { it.isEmpty },

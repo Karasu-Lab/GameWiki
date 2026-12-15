@@ -29,7 +29,9 @@ internal fun SkillHeader(
         Icon(
             imageVector = Icons.Filled.Circle,
             contentDescription = null,
-            modifier = Modifier.padding(horizontal = 6.dp).size(6.dp),
+            modifier = Modifier
+                .padding(horizontal = 6.dp)
+                .size(6.dp),
         )
         content(Modifier.weight(1f))
     }

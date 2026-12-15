@@ -55,7 +55,6 @@ data class Game(
     val damageTypes: List<String>,
     val reactionDamageTypes: List<String>,
 ) {
-    fun rarityColor(rarity: Int?): Color? =
-        rarities.firstOrNull { it.rarity == rarity }
-            ?.let { Color(android.graphics.Color.parseColor(it.color)) }
+    fun rarityColor(rarity: Int?): Color? = rarities.firstOrNull { it.rarity == rarity }
+        ?.let { Color(android.graphics.Color.parseColor(it.color)) }
 }

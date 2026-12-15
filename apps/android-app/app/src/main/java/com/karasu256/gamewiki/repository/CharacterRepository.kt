@@ -20,13 +20,12 @@ object CharacterRepository : CacheableRepository() {
         name: String? = null,
         filters: Map<String, String> = emptyMap(),
         forceRefresh: Boolean = false,
-    ): Paginated<Character> =
-        cached(
-            key = "characters:$game:$page:$pageSize:${lang?.tag}:$name:${filters.toSortedMap()}",
-            forceRefresh = forceRefresh,
-        ) {
-            api.getCharacters(game, page, pageSize, lang, name, filters)
-        }
+    ): Paginated<Character> = cached(
+        key = "characters:$game:$page:$pageSize:${lang?.tag}:$name:${filters.toSortedMap()}",
+        forceRefresh = forceRefresh,
+    ) {
+        api.getCharacters(game, page, pageSize, lang, name, filters)
+    }
 
     private val _updates = MutableSharedFlow<Character>(extraBufferCapacity = 8)
     val updates: SharedFlow<Character> = _updates.asSharedFlow()
@@ -40,8 +39,7 @@ object CharacterRepository : CacheableRepository() {
     suspend fun getCharacter(
         id: String,
         forceRefresh: Boolean = false,
-    ): Character =
-        cached(key = "character:$id", forceRefresh = forceRefresh) {
-            api.getCharacter(id)
-        }
+    ): Character = cached(key = "character:$id", forceRefresh = forceRefresh) {
+        api.getCharacter(id)
+    }
 }

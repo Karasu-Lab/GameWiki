@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import kotlinx.coroutines.delay
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -33,7 +32,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.IntOffset
 import com.karasu256.gamewiki.R
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun RichTextField(
@@ -82,7 +83,7 @@ fun RichTextField(
     LaunchedEffect(pressAt) {
         val position = pressAt ?: return@LaunchedEffect
         pressAt = null
-        delay(80)
+        delay(80.milliseconds)
         val result = layout ?: return@LaunchedEffect
         val length = result.layoutInput.text.length
         if (length == 0) return@LaunchedEffect
@@ -152,18 +153,15 @@ fun RichTextField(
             }
             .onPreviewKeyEvent { event ->
                 val movingLeft = event.key == Key.DirectionLeft
-                if (
-                    event.type != KeyEventType.KeyDown ||
-                    !(movingLeft || event.key == Key.DirectionRight) ||
-                    !field.selection.collapsed
-                ) {
+                if (event.type != KeyEventType.KeyDown || !(movingLeft || event.key == Key.DirectionRight) || !field.selection.collapsed) {
                     return@onPreviewKeyEvent false
                 }
                 val position = field.selection.start
                 val token = tokens.firstOrNull {
                     if (movingLeft) it.end == position else it.start == position
                 } ?: return@onPreviewKeyEvent false
-                field = field.copy(selection = TextRange(if (movingLeft) token.start else token.end))
+                field =
+                    field.copy(selection = TextRange(if (movingLeft) token.start else token.end))
                 true
             }
             .onFocusChanged { state ->

@@ -28,8 +28,7 @@ class DataDownloader(
         do {
             val result = api.getCharacters(page = page, pageSize = PAGE_SIZE)
             result.items.forEach { character ->
-                listOfNotNull(character.iconUrl, character.thumbnailUrl)
-                    .filter(::isOnCdn)
+                listOfNotNull(character.iconUrl, character.thumbnailUrl).filter(::isOnCdn)
                     .forEach(urls::add)
             }
             page++

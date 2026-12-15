@@ -99,116 +99,126 @@ fun CharacterPanel(
         gaugeName = edit?.specialGauge?.name?.value ?: specialGauge?.name,
     )
     CompositionLocalProvider(LocalRichTextSubjects provides subjects) {
-    val panelHeight = if (edit == null) {
-        Modifier.height(bodyHeight + rise)
-    } else {
-        Modifier.heightIn(min = bodyHeight + rise)
-    }
-    Box(modifier = modifier.fillMaxWidth().then(panelHeight)) {
-        Surface(
-            color = color,
-            shape = IconTabShape(
-                tabWidth = tabWidth,
-                rise = rise,
-                tabCorner = tabCorner,
-                fillet = fillet,
-                bodyCorner = bodyCorner,
-            ),
-            modifier = Modifier.matchParentSize(),
-        ) {
-            Box(modifier = Modifier.fillMaxSize().hitArea())
+        val panelHeight = if (edit == null) {
+            Modifier.height(bodyHeight + rise)
+        } else {
+            Modifier.heightIn(min = bodyHeight + rise)
         }
-        Column(
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
+        Box(
+            modifier = modifier
                 .fillMaxWidth()
-                .padding(end = 16.dp, top = rise + 12.dp, bottom = 12.dp)
-                .verticalScroll(rememberScrollState()),
+                .then(panelHeight)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min)
-                    .padding(start = tabWidth + 8.dp),
+            Surface(
+                color = color,
+                shape = IconTabShape(
+                    tabWidth = tabWidth,
+                    rise = rise,
+                    tabCorner = tabCorner,
+                    fillet = fillet,
+                    bodyCorner = bodyCorner,
+                ),
+                modifier = Modifier.matchParentSize(),
             ) {
-                BorderedContainer(modifier = Modifier.fillMaxHeight()) {
-                    StatItem(
-                        icon = Icons.Filled.Favorite,
-                        label = stringResource(R.string.hp),
-                        stat = status.hp,
-                        showDiff = showDiff,
-                        editable = edit?.hp,
-                        editing = edit != null,
-                    )
-                    StatItem(
-                        icon = Icons.Filled.Bolt,
-                        label = stringResource(R.string.attack),
-                        stat = status.attack,
-                        showDiff = showDiff,
-                        editable = edit?.attack,
-                        editing = edit != null,
-                    )
-                }
-                LevelContainer(levelSlot = levelSlot, maxLevel = maxLevel, isMaxLevel = isMaxLevel)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .hitArea()
+                )
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp),
+                    .padding(end = 16.dp, top = rise + 12.dp, bottom = 12.dp)
+                    .verticalScroll(rememberScrollState()),
             ) {
-                SkillContainer(
-                    gameId = character.game,
-                    category = skillCategoryLabel(skillCategories.skill),
-                    name = character.skillName,
-                    nameHint = stringResource(R.string.skill_name_hint),
-                    description = character.skillDescription,
-                    descriptionHint = stringResource(R.string.skill_hint),
-                    editable = edit?.skill,
-                    editing = edit != null,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SkillContainer(
-                    gameId = character.game,
-                    category = skillCategoryLabel(skillCategories.upperSkill),
-                    name = character.upperSkillName,
-                    nameHint = stringResource(R.string.upper_skill_name_hint),
-                    description = character.upperSkillDescription,
-                    descriptionHint = stringResource(R.string.upper_skill_hint),
-                    editable = edit?.upperSkill,
-                    editing = edit != null,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SpecialGaugeContainer(
-                    gameId = character.game,
-                    name = specialGauge?.name,
-                    description = specialGauge?.description,
-                    editable = edit?.specialGauge,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .padding(start = tabWidth + 8.dp),
+                ) {
+                    BorderedContainer(modifier = Modifier.fillMaxHeight()) {
+                        StatItem(
+                            icon = Icons.Filled.Favorite,
+                            label = stringResource(R.string.hp),
+                            stat = status.hp,
+                            showDiff = showDiff,
+                            editable = edit?.hp,
+                            editing = edit != null,
+                        )
+                        StatItem(
+                            icon = Icons.Filled.Bolt,
+                            label = stringResource(R.string.attack),
+                            stat = status.attack,
+                            showDiff = showDiff,
+                            editable = edit?.attack,
+                            editing = edit != null,
+                        )
+                    }
+                    LevelContainer(
+                        levelSlot = levelSlot, maxLevel = maxLevel, isMaxLevel = isMaxLevel
+                    )
+                }
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp),
+                ) {
+                    SkillContainer(
+                        gameId = character.game,
+                        category = skillCategoryLabel(skillCategories.skill),
+                        name = character.skillName,
+                        nameHint = stringResource(R.string.skill_name_hint),
+                        description = character.skillDescription,
+                        descriptionHint = stringResource(R.string.skill_hint),
+                        editable = edit?.skill,
+                        editing = edit != null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    SkillContainer(
+                        gameId = character.game,
+                        category = skillCategoryLabel(skillCategories.upperSkill),
+                        name = character.upperSkillName,
+                        nameHint = stringResource(R.string.upper_skill_name_hint),
+                        description = character.upperSkillDescription,
+                        descriptionHint = stringResource(R.string.upper_skill_hint),
+                        editable = edit?.upperSkill,
+                        editing = edit != null,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    SpecialGaugeContainer(
+                        gameId = character.game,
+                        name = specialGauge?.name,
+                        description = specialGauge?.description,
+                        editable = edit?.specialGauge,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
+            PanelActionButtons(
+                editing = edit != null,
+                reloadColor = reloadColor,
+                onReload = onReload,
+                onEdit = onEdit,
+                onSettings = onSettings,
+                buttonSize = reloadButtonSize,
+                margin = reloadButtonMargin,
+                modifier = Modifier.align(Alignment.TopEnd),
+            )
+            CharacterIcon(
+                character = character,
+                attribute = attribute,
+                backgroundColor = rarityColor,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(start = iconMargin, top = iconMargin)
+                    .size(iconSize),
+            )
         }
-        PanelActionButtons(
-            editing = edit != null,
-            reloadColor = reloadColor,
-            onReload = onReload,
-            onEdit = onEdit,
-            onSettings = onSettings,
-            buttonSize = reloadButtonSize,
-            margin = reloadButtonMargin,
-            modifier = Modifier.align(Alignment.TopEnd),
-        )
-        CharacterIcon(
-            character = character,
-            attribute = attribute,
-            backgroundColor = rarityColor,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = iconMargin, top = iconMargin)
-                .size(iconSize),
-        )
-    }
     }
 }

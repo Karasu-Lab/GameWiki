@@ -22,6 +22,7 @@ internal class TokenVisualTransformation(private val env: RichTextEnv) : VisualT
                     display == null -> withStyle(SpanStyle(letterSpacing = 0.2.em)) {
                         append(env.iconPlaceholder)
                     }
+
                     display.color == null -> append(display.text)
                     else -> withStyle(SpanStyle(color = display.color)) { append(display.text) }
                 }
@@ -29,7 +30,9 @@ internal class TokenVisualTransformation(private val env: RichTextEnv) : VisualT
             }
             append(text.subSequence(cursor, text.length))
         }
-        return TransformedText(transformed, TokenOffsetMapping(tokens, tokens.replacementLengths(env)))
+        return TransformedText(
+            transformed, TokenOffsetMapping(tokens, tokens.replacementLengths(env))
+        )
     }
 }
 
@@ -70,8 +73,8 @@ internal class TokenOffsetMapping(
             val length = lengths[index]
             when {
                 offset <= start -> return offset + removed
-                offset < start + length ->
-                    return if ((offset - start) * 2 < length) token.start else token.end
+                offset < start + length -> return if ((offset - start) * 2 < length) token.start else token.end
+
                 else -> removed += token.end - token.start - length
             }
         }

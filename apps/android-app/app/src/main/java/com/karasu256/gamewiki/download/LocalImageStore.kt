@@ -31,10 +31,13 @@ class LocalImageStore private constructor(
         @Volatile
         private var instance: LocalImageStore? = null
 
-        fun of(context: Context): LocalImageStore =
-            instance ?: synchronized(this) {
-                instance ?: LocalImageStore(File(context.applicationContext.filesDir, DIRECTORY))
-                    .also { instance = it }
-            }
+        fun of(context: Context): LocalImageStore = instance ?: synchronized(this) {
+            instance ?: LocalImageStore(
+                File(
+                    context.applicationContext.filesDir,
+                    DIRECTORY
+                )
+            ).also { instance = it }
+        }
     }
 }

@@ -36,7 +36,12 @@ class IconTabShape(
             lineTo(tabWidth, rise - fillet)
             arcTo(Rect(tabWidth, rise - 2 * fillet, tabWidth + 2 * fillet, rise), 180f, -90f, false)
             lineTo(size.width - bodyCorner, rise)
-            arcTo(Rect(size.width - 2 * bodyCorner, rise, size.width, rise + 2 * bodyCorner), 270f, 90f, false)
+            arcTo(
+                Rect(size.width - 2 * bodyCorner, rise, size.width, rise + 2 * bodyCorner),
+                270f,
+                90f,
+                false
+            )
             lineTo(size.width, size.height)
             close()
         }

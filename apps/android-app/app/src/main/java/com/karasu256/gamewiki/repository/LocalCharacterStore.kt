@@ -31,10 +31,10 @@ class LocalCharacterStore private constructor(
 
     suspend fun replace(character: Character) = withContext(Dispatchers.IO) {
         root.listFiles { file -> file.extension == "json" }.orEmpty().forEach { file ->
-            val stored = runCatching { json.decodeFromString<StoredCharacters>(file.readText()) }
-                .getOrNull()
-                ?.takeIf { value -> value.characters.any { it.id == character.id } }
-                ?: return@forEach
+            val stored =
+                runCatching { json.decodeFromString<StoredCharacters>(file.readText()) }.getOrNull()
+                    ?.takeIf { value -> value.characters.any { it.id == character.id } }
+                    ?: return@forEach
             write(
                 file,
                 stored.copy(
@@ -59,10 +59,12 @@ class LocalCharacterStore private constructor(
         @Volatile
         private var instance: LocalCharacterStore? = null
 
-        fun of(context: Context): LocalCharacterStore =
-            instance ?: synchronized(this) {
-                instance ?: LocalCharacterStore(File(context.applicationContext.filesDir, DIRECTORY))
-                    .also { instance = it }
-            }
+        fun of(context: Context): LocalCharacterStore = instance ?: synchronized(this) {
+            instance ?: LocalCharacterStore(
+                File(
+                    context.applicationContext.filesDir, DIRECTORY
+                )
+            ).also { instance = it }
+        }
     }
 }

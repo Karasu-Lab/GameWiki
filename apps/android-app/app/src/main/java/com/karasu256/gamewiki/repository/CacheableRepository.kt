@@ -11,8 +11,7 @@ abstract class CacheableRepository {
         fetch: suspend () -> T,
     ): T {
         if (!forceRefresh) {
-            @Suppress("UNCHECKED_CAST")
-            cache[key]?.let { return it as T }
+            @Suppress("UNCHECKED_CAST") cache[key]?.let { return it as T }
         }
         return fetch().also { cache[key] = it }
     }

@@ -9,8 +9,7 @@ object AttributeRepository : CacheableRepository() {
     suspend fun getAttributes(
         game: String,
         forceRefresh: Boolean = false,
-    ): List<Attribute> =
-        cached(key = "attributes:$game", forceRefresh = forceRefresh) {
-            api.getAttributes(game)
-        }
+    ): List<Attribute> = cached(key = "attributes:$game", forceRefresh = forceRefresh) {
+        api.getAttributes(game)
+    }
 }

@@ -6,6 +6,7 @@ import com.karasu256.gamewiki.components.ui.SlotNumberController
 import com.karasu256.gamewiki.data.Attribute
 import com.karasu256.gamewiki.data.Character
 import com.karasu256.gamewiki.data.CharacterDraft
+import com.karasu256.gamewiki.data.SkillCategories
 import com.karasu256.gamewiki.data.CharacterStatus
 import com.karasu256.gamewiki.data.CharacterUpdate
 import com.karasu256.gamewiki.data.SkillUpdate
@@ -42,6 +43,7 @@ data class CharacterEditUiState(
     val attributes: List<Attribute> = emptyList(),
     val damageTypes: List<String> = emptyList(),
     val reactionDamageTypes: List<String> = emptyList(),
+    val skillCategories: SkillCategories = SkillCategories(),
 ) {
     val hp: Int? get() = status?.hp?.valueAt(isMaxLevel)
     val attack: Int? get() = status?.attack?.valueAt(isMaxLevel)
@@ -98,6 +100,7 @@ class CharacterEditViewModel(
                         it.copy(
                             damageTypes = game.damageTypes,
                             reactionDamageTypes = game.reactionDamageTypes,
+                            skillCategories = game.skillCategories,
                         )
                     }
                 }
@@ -119,6 +122,7 @@ class CharacterEditViewModel(
     suspend fun resolveReactions(attributeIds: List<String>): List<String> =
         runCatching { gameRepository.getReactions(original.game, attributeIds) }
             .getOrDefault(emptyList())
+            .filter { it.ability == null || it.ability in _uiState.value.reactions.orEmpty() }
             .map { it.richTextId }
 
     fun setName(name: String) = _uiState.update { it.copy(name = name) }

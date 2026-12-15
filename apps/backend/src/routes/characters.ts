@@ -104,7 +104,7 @@ export const characters = (
         if (
           body.reactions &&
           (!repository.supportsReactions ||
-            body.reactions.some((id) => !reaction?.richTextIds.includes(id)))
+            body.reactions.some((id) => !reaction?.abilityIds.includes(id)))
         ) {
           return status(422, { ok: false, error: "invalid reactions" });
         }

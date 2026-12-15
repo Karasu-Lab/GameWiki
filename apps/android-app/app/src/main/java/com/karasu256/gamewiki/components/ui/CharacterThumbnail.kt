@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.size.Size
 
 @Composable
 fun CharacterThumbnail(
@@ -55,7 +58,10 @@ fun CharacterThumbnail(
         contentAlignment = Alignment.Center,
     ) {
         AsyncImage(
-            model = url,
+            model = ImageRequest.Builder(LocalPlatformContext.current)
+                .data(url)
+                .size(Size.ORIGINAL)
+                .build(),
             imageLoader = imageLoader,
             contentDescription = contentDescription,
             contentScale = ContentScale.Fit,

@@ -103,6 +103,7 @@ fun CharacterEditScreen(
                     attribute = draft.attribute,
                     rarityColor = draft.rarityArgb?.let { Color(it) },
                     levelSlot = state.levelSlot,
+                    skillCategories = state.skillCategories,
                     maxLevel = draft.maxLevel,
                     isMaxLevel = state.isMaxLevel,
                     onReload = viewModel::toggleLevel,
@@ -144,7 +145,6 @@ fun CharacterEditScreen(
                     inserter = inserter,
                     damageTypes = state.damageTypes,
                     supportsReactions = state.reactionDamageTypes.isNotEmpty(),
-                    enabledReactions = state.reactions.orEmpty().toSet(),
                     resolveReactions = viewModel::resolveReactions,
                 )
             }

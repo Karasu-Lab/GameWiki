@@ -16,7 +16,11 @@ export const envelope = new Elysia({ name: "envelope" })
       return { ok: false, error: body };
     }
     if (error instanceof NotFoundError) {
-      console.error(error.status, request.method, new URL(request.url).pathname);
+      console.error(
+        error.status,
+        request.method,
+        new URL(request.url).pathname,
+      );
     } else {
       console.error(error);
     }

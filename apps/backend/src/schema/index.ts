@@ -144,6 +144,23 @@ export const genshinImpactCharacterStatus = sqliteTable(
   },
 );
 
+export const honkaiStarRailCharacterStatus = sqliteTable(
+  "honkai_star_rail_character_status",
+  {
+    characterId: text("character_id")
+      .primaryKey()
+      .references(() => characters.id, { onDelete: "cascade" }),
+    hpAtMinLevel: integer("hp_at_min_level").notNull(),
+    hpAtMaxLevel: integer("hp_at_max_level").notNull(),
+    attackAtMinLevel: integer("attack_at_min_level").notNull(),
+    attackAtMaxLevel: integer("attack_at_max_level").notNull(),
+    defenseAtMinLevel: integer("defense_at_min_level").notNull(),
+    defenseAtMaxLevel: integer("defense_at_max_level").notNull(),
+    speedAtMinLevel: integer("speed_at_min_level").notNull(),
+    speedAtMaxLevel: integer("speed_at_max_level").notNull(),
+  },
+);
+
 export const genshinImpactCharacterReactions = sqliteTable(
   "genshin_impact_character_reactions",
   {

@@ -2,6 +2,8 @@ import { Elysia } from "elysia";
 import { CdnClient } from "./cdn";
 import { GenshinImpactSource } from "./data/games/genshin_impact";
 import { WutheringWavesSource } from "./data/games/wuthering_waves";
+import { HonkaiStarRailSource } from "./data/games/honkai_star_rail";
+import { HonkaiStarRailCharacterRepository } from "./repository/honkai_star_rail_characters";
 import { cors } from "./cors";
 import { envelope } from "./envelope";
 import { environment } from "./environment";
@@ -21,12 +23,17 @@ import { characters } from "./routes/characters";
 import { games } from "./routes/games";
 
 const attributeRepository = new AttributeRepository();
-const sources = [new GenshinImpactSource(), new WutheringWavesSource()];
+const sources = [
+  new GenshinImpactSource(),
+  new WutheringWavesSource(),
+  new HonkaiStarRailSource(),
+];
 const reactions = [new GenshinImpactReactionRepository()];
 const stats = [new GenshinImpactStatRepository()];
 const characterRepositories = [
   new GenshinImpactCharacterRepository(),
   new WutheringWavesCharacterRepository(),
+  new HonkaiStarRailCharacterRepository(),
 ];
 const images = new ImagePipeline(
   new ImageRepository(),

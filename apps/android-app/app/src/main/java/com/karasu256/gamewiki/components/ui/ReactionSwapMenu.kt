@@ -41,7 +41,7 @@ internal fun rememberReactionSwap(field: TextFieldValue, tokens: List<RichToken>
 }
 
 internal fun swapReactionToken(field: TextFieldValue, token: RichToken, type: DamageType): TextFieldValue {
-    val replacement = "<:${type.richTextId}-:${token.value}>"
+    val replacement = "<${type.richTextId}-${token.value}>"
     return TextFieldValue(
         text = field.text.replaceRange(token.start, token.end, replacement),
         selection = TextRange(token.start, token.start + replacement.length),

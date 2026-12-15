@@ -22,9 +22,7 @@ import kotlinx.coroutines.launch
 
 data class CharacterListUiState(
     val characters: List<Character> = emptyList(),
-    val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
-    val endReached: Boolean = false,
     val attributes: Map<String, Attribute> = emptyMap(),
     val games: List<Game> = emptyList(),
     val selectedGame: String? = null,
@@ -59,24 +57,17 @@ class CharacterListViewModel(application: Application) : AndroidViewModel(applic
                 store.replace(local)
             }
         }
-        load(null)
+        refresh()
     }
 
     fun selectGame(game: String?) {
         if (_uiState.value.selectedGame == game) return
 
-        loadJob?.cancel()
-        _uiState.update {
-            it.copy(
-                selectedGame = game,
-                characters = emptyList(),
-                isLoading = false,
-                endReached = false,
-            )
-        }
-        load(game)
+        _uiState.update { it.copy(selectedGame = game, characters = emptyList()) }
+        refresh()
     }
 
+    /** The single entry point for every load: startup, game switching and pull-to-refresh. */
     fun refresh() {
         loadJob?.cancel()
         gameRepository.clearCache()
@@ -84,64 +75,45 @@ class CharacterListViewModel(application: Application) : AndroidViewModel(applic
         attributeRepository.clearCache()
         nextPage = 1
         seenIds.clear()
-        _uiState.update { it.copy(isRefreshing = true, isLoading = false, endReached = false) }
+        _uiState.update { it.copy(isRefreshing = true) }
+        val game = _uiState.value.selectedGame
         loadJob = viewModelScope.launch {
             try {
+                if (_uiState.value.characters.isEmpty()) {
+                    store.read(game)?.let { stored ->
+                        _uiState.update {
+                            it.copy(
+                                characters = stored.characters,
+                                attributes = it.attributes + stored.attributes,
+                            )
+                        }
+                    }
+                }
                 val games = gameRepository.getGames()
                 _uiState.update { it.copy(games = games) }
-                loadPages(_uiState.value.selectedGame, untilEnd = true)
+                loadPages(game)
             } finally {
-                if (isActive) _uiState.update { it.copy(isRefreshing = false) }
-            }
-        }
-    }
-
-    fun loadNextPage() {
-        val current = _uiState.value
-        if (current.isLoading || current.isRefreshing || current.endReached) return
-
-        _uiState.update { it.copy(isLoading = true) }
-        loadJob = viewModelScope.launch { loadPages(current.selectedGame, untilEnd = false) }
-    }
-
-    private fun load(game: String?) {
-        nextPage = 1
-        seenIds.clear()
-        _uiState.update { it.copy(isLoading = true) }
-        loadJob = viewModelScope.launch {
-            val stored = store.read(game)
-            if (stored != null) {
-                _uiState.update {
-                    it.copy(
-                        characters = stored.characters,
-                        attributes = it.attributes + stored.attributes,
-                    )
+                if (currentCoroutineContext().isActive) {
+                    _uiState.update { it.copy(isRefreshing = false) }
                 }
             }
-            loadPages(game, untilEnd = stored != null)
         }
     }
 
-    private suspend fun loadPages(game: String?, untilEnd: Boolean) {
-        _uiState.update { it.copy(isLoading = true) }
-        try {
-            do {
-                val (page, attributes) = fetchPage(game)
-                nextPage++
-                seenIds += page.map { it.id }
-                val end = page.isEmpty()
-                _uiState.update { state ->
-                    state.copy(
-                        characters = merge(state.characters, page, finished = end),
-                        endReached = end,
-                        attributes = state.attributes + attributes,
-                    )
-                }
-                persist(game)
-            } while (untilEnd && !end)
-        } finally {
-            if (currentCoroutineContext().isActive) _uiState.update { it.copy(isLoading = false) }
-        }
+    private suspend fun loadPages(game: String?) {
+        do {
+            val (page, attributes) = fetchPage(game)
+            nextPage++
+            seenIds += page.map { it.id }
+            val end = page.isEmpty()
+            _uiState.update { state ->
+                state.copy(
+                    characters = merge(state.characters, page, finished = end),
+                    attributes = state.attributes + attributes,
+                )
+            }
+            persist(game)
+        } while (!end)
     }
 
     private fun merge(
